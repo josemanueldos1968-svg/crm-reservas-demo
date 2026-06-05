@@ -1,18 +1,640 @@
 <!DOCTYPE html>
 <html class="dark" lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ReservaMaster CRM | Premium Enterprise</title>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#6366f1",
+                        "primary-hover": "#4f46e5",
+                        dark: "#0a0a0a",
+                        surface: "#171717",
+                        "surface-light": "#262626",
+                        outline: "#404040",
+                        text: "#e5e5e5",
+                        "text-dim": "#a3a3a3",
+                        success: "#10b981",
+                        warning: "#f59e0b",
+                        error: "#ef4444",
+                        pending: "#8b5cf6",
+                    },
+                    fontFamily: {
+                        headline: ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .glass {
+            background: rgba(23, 23, 23, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sidebar-item.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border-right: 3px solid #6366f1;
+        }
+
+        .sidebar-item.active .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #404040;
+        }
+
+        /* Custom details styles for event column */
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary {
+            list-style: none;
+        }
+        @media (hover: hover) {
+            .event-details-block:hover .event-details-content {
+                display: block !important;
+            }
+            .event-details-block:hover summary span.material-symbols-outlined {
+                transform: rotate(180deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-dark text-text min-h-screen flex selection:bg-primary/30">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-surface border-r border-outline flex flex-col fixed h-full z-50">
+        <div class="p-8 flex items-center gap-3">
+            <div
+                class="w-10 h-10 bg-gradient-to-br from-primary to-pending rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-white text-2xl">restaurant</span>
+            </div>
+            <span
+                class="font-headline font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-text-dim">ReservaMaster</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1 mt-4">
+            <button onclick="switchView('dashboard')" id="nav-dashboard"
+                class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-sm font-semibold text-left">
+                <span class="material-symbols-outlined text-xl">dashboard</span>
+                <span>Dashboard</span>
+            </button>
+            <button onclick="switchView('reservations')" id="nav-reservations"
+                class="sidebar-item w-full flex items-center gap-3 px-4 py-3 text-text-dim hover:bg-white/5 hover:text-white rounded-lg transition-all text-sm font-semibold text-left">
+                <span class="material-symbols-outlined text-xl">calendar_today</span>
+                <span>Reservas</span>
+            </button>
+            <button onclick="switchView('clients')" id="nav-clients"
+                class="sidebar-item w-full flex items-center gap-3 px-4 py-3 text-text-dim hover:bg-white/5 hover:text-white rounded-lg transition-all text-sm font-semibold text-left">
+                <span class="material-symbols-outlined text-xl">group</span>
+                <span>Clientes</span>
+            </button>
+            <button onclick="switchView('alerts')" id="nav-alerts"
+                class="sidebar-item w-full flex items-center gap-3 px-4 py-3 text-text-dim hover:bg-white/5 hover:text-white rounded-lg transition-all text-sm font-semibold text-left">
+                <span class="material-symbols-outlined text-xl">notifications</span>
+                <span>Alertas</span>
+                <span id="sidebar-alert-count"
+                    class="ml-auto bg-error/20 text-error text-[10px] font-bold px-2 py-0.5 rounded-full border border-error/30 hidden">0</span>
+            </button>
+            <button onclick="switchView('privacy')" id="nav-privacy"
+                class="sidebar-item w-full flex items-center gap-3 px-4 py-3 text-text-dim hover:bg-white/5 hover:text-white rounded-lg transition-all text-sm font-semibold text-left">
+                <span class="material-symbols-outlined text-xl">policy</span>
+                <span>Privacidad</span>
+            </button>
+            <button onclick="switchView('settings')" id="nav-settings"
+                class="sidebar-item w-full flex items-center gap-3 px-4 py-3 text-text-dim hover:bg-white/5 hover:text-white rounded-lg transition-all text-sm font-semibold text-left">
+                <span class="material-symbols-outlined text-xl">settings</span>
+                <span>Configuración</span>
+            </button>
+        </nav>
+
+        <div class="p-6 mt-auto border-t border-outline">
+            <div class="flex items-center gap-3 px-2">
+                <div
+                    class="w-10 h-10 rounded-full bg-surface-light border border-outline flex items-center justify-center overflow-hidden">
+                    <img src="https://ui-avatars.com/api/?name=Admin+Restaurante&background=6366f1&color=fff"
+                        alt="Avatar">
+                </div>
+                <div class="flex-1 overflow-hidden">
                     <p class="text-xs font-bold truncate">Chef Executive</p>
                     <p class="text-[10px] text-text-dim uppercase tracking-widest">Premium Plan</p>
                 </div>
-                <button class="text-text-dim hover:text-error transition-colors">
+                <!-- FIX 1: Eliminado <button> anidado dentro de <a> (HTML inválido) -->
                 <a href="#cliente" class="text-text-dim hover:text-error transition-colors flex items-center justify-center" title="Cerrar Sesión">
                     <span class="material-symbols-outlined text-lg">logout</span>
-                </button>
                 </a>
             </div>
         </div>
     </aside>
+
+    <!-- Content Area -->
+    <main class="flex-1 ml-64 flex flex-col min-h-screen">
+
+        <!-- Top Navigation / Header -->
+        <header class="h-20 glass sticky top-0 z-40 px-8 flex items-center justify-between border-b border-white/5">
+            <div>
+                <h2 id="view-title" class="text-lg font-bold font-headline">Dashboard Global</h2>
+                <p id="view-subtitle" class="text-[11px] text-text-dim uppercase tracking-widest font-semibold">Resumen
+                    de operaciones</p>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="relative group">
+                    <span
+                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-dim text-lg group-focus-within:text-primary transition-colors">search</span>
+                    <input type="text" placeholder="Buscar..."
+                        class="pl-10 pr-4 py-2 bg-surface-light/50 border border-outline rounded-xl text-sm focus:ring-1 focus:ring-primary focus:border-primary w-64 transition-all placeholder:text-text-dim/50">
+                </div>
+                <button onclick="toggleModal(true)"
+                    class="bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-primary/20 transition-all flex items-center gap-2 active:scale-95">
+                    <span class="material-symbols-outlined text-lg">add_circle</span>
+                    Nueva Reserva
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Views -->
+        <div class="p-8">
+
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="view-section active space-y-8">
+                <!-- Conflict Alert Banner -->
+                <div id="conflict-banner" class="bg-error/10 border border-error/25 p-4 rounded-2xl flex items-center justify-between mb-6 hidden">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-error/20 text-error rounded-xl animate-pulse">
+                            <span class="material-symbols-outlined text-xl">warning</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-text">Detección de Conflictos Activa</h4>
+                            <p class="text-xs text-text-dim" id="conflict-banner-text">Se han detectado conflictos de reservas que requieren tu atención.</p>
+                        </div>
+                    </div>
+                    <button onclick="switchView('alerts')" class="bg-error hover:bg-error/80 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg shadow-error/20">
+                        Resolver Conflictos
+                    </button>
+                </div>
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+                    <div class="bg-surface p-6 rounded-2xl border border-outline hover:border-primary/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-primary/10 p-3 rounded-xl text-primary group-hover:bg-primary group-hover:text-white transition-all">
+                                <span class="material-symbols-outlined">event_available</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-success bg-success/10 border border-success/20 px-2 py-1 rounded-lg">+12% vs ayer</span>
+                        </div>
+                        <p class="text-text-dim text-xs font-semibold uppercase tracking-wider">Reservas Hoy</p>
+                        <p class="text-3xl font-black mt-1">24</p>
+                    </div>
+
+                    <div class="bg-surface p-6 rounded-2xl border border-outline hover:border-warning/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-warning/10 p-3 rounded-xl text-warning group-hover:bg-warning group-hover:text-white transition-all">
+                                <span class="material-symbols-outlined">pending_actions</span>
+                            </div>
+                        </div>
+                        <p class="text-text-dim text-xs font-semibold uppercase tracking-wider">Por Confirmar</p>
+                        <p class="text-3xl font-black mt-1">08</p>
+                    </div>
+
+                    <div class="bg-surface p-6 rounded-2xl border border-outline hover:border-pending/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-pending/10 p-3 rounded-xl text-pending group-hover:bg-pending group-hover:text-white transition-all">
+                                <span class="material-symbols-outlined">group</span>
+                            </div>
+                        </div>
+                        <p class="text-text-dim text-xs font-semibold uppercase tracking-wider">Grupos Grandes</p>
+                        <p class="text-3xl font-black mt-1">03</p>
+                    </div>
+
+                    <div class="bg-surface p-6 rounded-2xl border border-outline hover:border-primary/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-primary/10 p-3 rounded-xl text-primary group-hover:bg-primary group-hover:text-white transition-all">
+                                <span class="material-symbols-outlined">stars</span>
+                            </div>
+                        </div>
+                        <p class="text-text-dim text-xs font-semibold uppercase tracking-wider">Eventos Especiales</p>
+                        <p class="text-3xl font-black mt-1">00</p>
+                    </div>
+
+                    <div class="bg-surface p-6 rounded-2xl border border-outline hover:border-success/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-success/10 p-3 rounded-xl text-success group-hover:bg-success group-hover:text-white transition-all">
+                                <span class="material-symbols-outlined">task_alt</span>
+                            </div>
+                        </div>
+                        <p class="text-text-dim text-xs font-semibold uppercase tracking-wider">Eventos Confirmados</p>
+                        <p class="text-3xl font-black mt-1">00</p>
+                    </div>
+
+                    <div class="bg-surface p-6 rounded-2xl border border-outline hover:border-error/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-error/10 p-3 rounded-xl text-error group-hover:bg-error group-hover:text-white transition-all">
+                                <span class="material-symbols-outlined">person_search</span>
+                            </div>
+                        </div>
+                        <p class="text-text-dim text-xs font-semibold uppercase tracking-wider">Datos Críticos</p>
+                        <p class="text-3xl font-black mt-1">05</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 bg-surface rounded-2xl border border-outline overflow-hidden">
+                        <div class="p-6 border-b border-outline flex items-center justify-between bg-white/5">
+                            <h3 class="font-bold text-base flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">list_alt</span>
+                                Reservas Recientes
+                            </h3>
+                            <button onclick="switchView('reservations')"
+                                class="text-primary text-xs font-bold hover:underline uppercase tracking-widest">Ver Historial</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="text-text-dim text-[10px] uppercase tracking-widest border-b border-outline">
+                                    <tr>
+                                        <th class="px-8 py-4">Cliente</th>
+                                        <th class="px-8 py-4">Horario</th>
+                                        <th class="px-8 py-4">Pax</th>
+                                        <th class="px-8 py-4">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-dashboard" class="divide-y divide-outline/50">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-2xl border border-outline p-6 space-y-6">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <span class="material-symbols-outlined text-error">priority_high</span>
+                            Alertas de Negocio
+                        </h3>
+                        <div id="dashboard-alerts-container" class="space-y-4">
+                            <div class="p-4 bg-white/5 border-l-2 border-outline rounded-r-xl">
+                                <p class="text-xs text-text-dim leading-relaxed">No hay alertas críticas en este momento.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
+
+            <!-- VIEW: RESERVATIONS (Full List) -->
+            <section id="view-reservations" class="view-section space-y-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <button id="btn-filter" onclick="toggleFilterMenu(event)"
+                                class="bg-surface-light hover:bg-white/5 px-4 py-2 rounded-lg border border-outline text-xs font-bold flex items-center gap-2 transition-all">
+                                <span class="material-symbols-outlined text-lg">filter_list</span>
+                                <span>Filtrar: <span id="active-filter-label" class="text-primary">Todas</span></span>
+                            </button>
+                            <!-- Dropdown Menu -->
+                            <div id="filter-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-surface border border-outline rounded-xl shadow-2xl z-50 py-2 max-h-96 overflow-y-auto">
+                                <div class="px-4 py-1 text-[9px] font-bold text-text-dim/60 uppercase tracking-wider">Estado y Capacidad</div>
+                                <button onclick="setReservationFilter('all', 'Todas')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Todas</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold" id="check-all">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('hoy', 'Hoy')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Hoy</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-hoy">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('pendiente', 'Pendientes')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Pendientes</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-pendiente">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('confirmada', 'Confirmadas')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Confirmadas</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-confirmada">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('cancelada', 'Canceladas')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Canceladas</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-cancelada">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('no_show', 'No show')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>No show</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-no_show">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('incompleta', 'Incompletas')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Incompletas</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-incompleta">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('large', 'Grupos grandes')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Grupos grandes (+8 pax)</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-large">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('sobrecapacidad', 'Sobrecapacidad')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Sobrecapacidad</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-sobrecapacidad">check</span>
+                                </button>
+                                <div class="border-t border-outline my-1.5"></div>
+                                <div class="px-4 py-1 text-[9px] font-bold text-text-dim/60 uppercase tracking-wider">Tipo de Evento</div>
+                                <button onclick="setReservationFilter('eventos_especiales', 'Eventos especiales')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Eventos especiales</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-eventos_especiales">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_normal', 'Evento: Normal')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Reserva normal</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_normal">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_cumpleanos', 'Evento: Cumpleaños')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Cumpleaños</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_cumpleanos">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_aniversario', 'Evento: Aniversario')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Aniversario</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_aniversario">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_boda', 'Evento: Boda')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Boda</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_boda">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_preboda', 'Evento: Preboda')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Preboda</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_preboda">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_bautizo', 'Evento: Bautizo')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Bautizo</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_bautizo">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_comunion', 'Evento: Comunión')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Comunión</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_comunion">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_comida_empresa', 'Evento: Comida Empresa')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Comida de empresa</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_comida_empresa">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_cena_empresa', 'Evento: Cena Empresa')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Cena de empresa</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_cena_empresa">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_familiar', 'Evento: Familiar')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Celebración familiar</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_familiar">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_turistico', 'Evento: Turístico')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Grupo turístico</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_turistico">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_despedida', 'Evento: Despedida')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Despedida</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_despedida">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_privado', 'Evento: Privado')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Evento privado</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_privado">check</span>
+                                </button>
+                                <button onclick="setReservationFilter('event_otro', 'Evento: Otro')" class="w-full text-left px-4 py-2 text-xs hover:bg-white/5 transition-colors font-semibold flex items-center justify-between">
+                                    <span>Otro</span>
+                                    <span class="material-symbols-outlined text-[14px] text-primary filter-check font-bold hidden" id="check-event_otro">check</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button onclick="exportVisibleReservations()"
+                            class="bg-surface-light hover:bg-white/5 px-4 py-2 rounded-lg border border-outline text-xs font-bold flex items-center gap-2 transition-all">
+                            <span class="material-symbols-outlined text-lg">download</span> Exportar
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-surface rounded-2xl border border-outline overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-text-dim text-[10px] uppercase tracking-widest border-b border-outline bg-white/5">
+                            <tr>
+                                <th class="px-8 py-5">Referencia</th>
+                                <th class="px-8 py-5">Cliente</th>
+                                <th class="px-8 py-5">Fecha y Hora</th>
+                                <th class="px-8 py-5">Personas</th>
+                                <th class="px-8 py-5">Evento</th>
+                                <th class="px-8 py-5">Estado</th>
+                                <th class="px-8 py-5 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body-full" class="divide-y divide-outline/50">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- EMPTY VIEWS FOR DEMO -->
+            <section id="view-clients" class="view-section py-20 text-center">
+                <span class="material-symbols-outlined text-6xl text-outline mb-4">group</span>
+                <h3 class="text-xl font-bold">Base de Datos de Clientes</h3>
+                <p class="text-text-dim">Módulo en desarrollo para el próximo sprint.</p>
+            </section>
+
+            <section id="view-alerts" class="view-section space-y-6">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h3 class="text-xl font-bold">Alertas Activas</h3>
+                        <p class="text-text-dim text-xs">Conflictos detectados automáticamente por el sistema</p>
+                    </div>
+                    <button id="refresh-alerts-btn" onclick="refreshData()"
+                        class="text-primary text-xs font-bold hover:underline">REFRESCAR</button>
+                </div>
+                <div id="alerts-container" class="grid grid-cols-1 gap-4">
+                    <div class="py-20 text-center col-span-full">
+                        <span class="material-symbols-outlined text-6xl text-outline mb-4">notifications_off</span>
+                        <h3 class="text-lg font-bold">Sin alertas pendientes</h3>
+                        <p class="text-text-dim text-sm">El restaurante está operando sin conflictos detectados.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-settings" class="view-section space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Export Card -->
+                    <div class="bg-surface rounded-2xl border border-outline p-6 space-y-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 bg-primary/10 text-primary rounded-lg">
+                                <span class="material-symbols-outlined">download</span>
+                            </div>
+                            <h4 class="font-bold">Exportar Datos</h4>
+                        </div>
+                        <p class="text-xs text-text-dim leading-relaxed">Descarga una copia de seguridad de todas tus reservas en formato compatible con Excel o JSON.</p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="ExportService.toJSON()"
+                                class="px-4 py-2 bg-surface-light border border-outline rounded-xl text-xs font-bold hover:bg-white/5 transition-all">Exportar JSON</button>
+                            <button onclick="ExportService.toCSV()"
+                                class="px-4 py-2 bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold hover:bg-primary/30 transition-all">Exportar CSV (Sheets)</button>
+                        </div>
+                    </div>
+
+                    <!-- Import Card -->
+                    <div class="bg-surface rounded-2xl border border-outline p-6 space-y-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 bg-success/10 text-success rounded-lg">
+                                <span class="material-symbols-outlined">upload</span>
+                            </div>
+                            <h4 class="font-bold">Importar Datos</h4>
+                        </div>
+                        <p class="text-xs text-text-dim leading-relaxed">Sube un archivo JSON para restaurar o fusionar reservas. El sistema validará la estructura automáticamente.</p>
+                        <div class="pt-2">
+                            <input type="file" id="import-file" class="hidden" accept=".json"
+                                onchange="ImportService.handleFile(event)">
+                            <button onclick="document.getElementById('import-file').click()"
+                                class="w-full px-4 py-2 bg-surface-light border border-outline rounded-xl text-xs font-bold hover:bg-white/5 transition-all">Seleccionar Archivo JSON</button>
+                        </div>
+                    </div>
+
+                    <!-- Conflict Settings Card -->
+                    <div class="bg-surface rounded-2xl border border-outline p-6 space-y-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 bg-warning/10 text-warning rounded-lg">
+                                <span class="material-symbols-outlined">warning</span>
+                            </div>
+                            <h4 class="font-bold">Límites de Conflictos</h4>
+                        </div>
+                        <p class="text-xs text-text-dim leading-relaxed">Ajusta los límites para la detección automática de sobrecapacidad y congestión de reservas.</p>
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-center justify-between gap-4">
+                                <label class="text-xs text-text font-semibold">Capacidad Max. (pax/hora):</label>
+                                <input type="number" id="cfg-max-pax" min="1" value="20" onchange="updateConflictConfig('maxPaxPerHour', this.value)"
+                                    class="w-20 bg-surface-light border-outline rounded-xl px-3 py-1.5 text-xs text-center focus:ring-primary focus:border-primary transition-all">
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <label class="text-xs text-text font-semibold">Reservas Max. (simultáneas/hora):</label>
+                                <input type="number" id="cfg-max-res" min="1" value="3" onchange="updateConflictConfig('maxReservationsPerHour', this.value)"
+                                    class="w-20 bg-surface-light border-outline rounded-xl px-3 py-1.5 text-xs text-center focus:ring-primary focus:border-primary transition-all">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cloud Sync Status -->
+                <div class="bg-surface rounded-2xl border border-outline p-6 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="sync-icon-container" class="p-2 bg-text-dim/10 text-text-dim rounded-lg">
+                                <span class="material-symbols-outlined">cloud_off</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Sincronización Cloud (Make / Sheets)</h4>
+                                <p id="sync-status-text" class="text-xs text-text-dim">La sincronización está desactivada.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="text-right hidden md:block">
+                                <p class="text-[10px] text-text-dim uppercase font-bold tracking-widest">Última Sincronización</p>
+                                <p id="sync-last-time" class="text-xs font-mono">-</p>
+                            </div>
+                            <button onclick="SyncService.toggleSync()" id="btn-toggle-sync"
+                                class="px-6 py-2 bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold hover:bg-primary/30 transition-all">Activar Sincronización</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-outline">
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase font-bold text-text-dim tracking-widest">Webhook URL (Make.com)</label>
+                            <input type="text" id="sync-webhook-url" placeholder="https://hook.make.com/..."
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-2 text-xs focus:ring-primary focus:border-primary transition-all"
+                                onchange="SyncService.updateConfig('webhookUrl', this.value)">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase font-bold text-text-dim tracking-widest">API Endpoint (Google Apps Script)</label>
+                            <input type="text" id="sync-api-url" placeholder="https://script.google.com/macros/s/..."
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-2 text-xs focus:ring-primary focus:border-primary transition-all"
+                                onchange="SyncService.updateConfig('apiEndpoint', this.value)">
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-white/5 rounded-xl flex items-start gap-3">
+                        <span class="material-symbols-outlined text-sm text-primary">info</span>
+                        <p class="text-[10px] text-text-dim leading-normal">Al activar la sincronización, cada reserva creada o editada se enviará automáticamente al webhook de Make.com para procesarla en Google Sheets.</p>
+                    </div>
+                    <div class="p-4 bg-error/10 border border-error/25 rounded-2xl flex items-start gap-3 mt-6">
+                        <span class="material-symbols-outlined text-error text-lg">gavel</span>
+                        <div class="space-y-1">
+                            <h5 class="text-xs font-bold text-text">Aviso Importante de Privacidad</h5>
+                            <p class="text-[10px] text-text-dim leading-normal">Este MVP no debe usarse con datos reales sin adaptar previamente la política de privacidad y permisos de acceso.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-privacy" class="view-section space-y-6">
+                <div class="bg-surface rounded-2xl border border-outline p-8 space-y-6">
+                    <h3 class="text-xl font-bold font-headline flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary text-2xl">policy</span>
+                        Política de Protección de Datos
+                    </h3>
+                    <div class="prose prose-invert max-w-none text-sm text-text-dim space-y-4">
+                        <p class="leading-relaxed">En cumplimiento del Reglamento General de Protección de Datos (RGPD), le informamos sobre el tratamiento de sus datos personales:</p>
+                        <ul class="list-disc list-inside space-y-2 ml-4">
+                            <li><strong>Responsable del Tratamiento:</strong> ReservaMaster CRM MVP.</li>
+                            <li><strong>Finalidad:</strong> Gestión y confirmación de la reserva de mesa en el restaurante.</li>
+                            <li><strong>Legitimación:</strong> Consentimiento explícito del interesado al realizar la solicitud.</li>
+                            <li><strong>Destinatarios:</strong> No se cederán datos a terceros salvo obligación legal.</li>
+                            <li><strong>Derechos:</strong> Acceso, rectificación y supresión de sus datos personales en cualquier momento.</li>
+                        </ul>
+                        <p class="leading-relaxed text-xs">Los datos personales (nombre y teléfono) recopilados a través del formulario o de la entrada rápida inteligente se almacenan de forma local en el navegador del usuario y se transmiten temporalmente mediante webhooks opcionales con la única finalidad de gestionar el servicio de reservas.</p>
+                    </div>
+                </div>
+            </section>
+
         </div>
+
         <!-- Portal Cliente -->
         <section id="view-client-portal" class="hidden flex-1 flex flex-col items-center justify-center p-6 md:p-12 bg-dark">
             <div class="w-full max-w-xl bg-surface border border-outline rounded-3xl p-8 md:p-10 shadow-2xl glass space-y-8">
@@ -24,23 +646,23 @@
                     <h1 class="font-headline font-extrabold text-2xl tracking-tight text-white">ReservaMaster</h1>
                     <p class="text-xs text-text-dim uppercase tracking-widest font-semibold">Solicitar Reserva</p>
                 </div>
+
                 <!-- Formulario -->
                 <form id="client-booking-form" onsubmit="window.submitClientReservation(event)" class="space-y-6">
-                    <!-- Bloque: Nombre -->
                     <div class="space-y-2">
                         <label for="client-name" class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Nombre Completo *</label>
                         <input type="text" id="client-name" placeholder="Tu nombre y apellidos"
                             class="w-full bg-surface-light border border-outline rounded-xl px-4 py-3.5 text-sm focus:ring-1 focus:ring-primary focus:border-primary transition-all placeholder:text-text-dim/40 text-white">
                         <p id="error-client-name" class="text-xs text-error hidden mt-1">El nombre es obligatorio.</p>
                     </div>
-                    <!-- Bloque: Teléfono -->
+
                     <div class="space-y-2">
                         <label for="client-phone" class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Teléfono de Contacto *</label>
                         <input type="tel" id="client-phone" placeholder="Ej: 600 123 456"
                             class="w-full bg-surface-light border border-outline rounded-xl px-4 py-3.5 text-sm focus:ring-1 focus:ring-primary focus:border-primary transition-all placeholder:text-text-dim/40 text-white">
                         <p id="error-client-phone" class="text-xs text-error hidden mt-1">El teléfono es obligatorio.</p>
                     </div>
-                    <!-- Bloque: Fecha y Hora -->
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <div class="space-y-2">
                             <label for="client-date" class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Fecha *</label>
@@ -55,20 +677,20 @@
                             <p id="error-client-time" class="text-xs text-error hidden mt-1">La hora es obligatoria.</p>
                         </div>
                     </div>
-                    <!-- Bloque: PAX (Personas) -->
+
                     <div class="space-y-2">
                         <label for="client-pax" class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Número de Personas (PAX) *</label>
                         <input type="number" id="client-pax" value="2" min="1" max="500"
                             class="w-full bg-surface-light border border-outline rounded-xl px-4 py-3.5 text-sm focus:ring-1 focus:ring-primary focus:border-primary transition-all text-white">
                         <p id="error-client-pax" class="text-xs text-error hidden mt-1">Debes especificar al menos 1 persona.</p>
                     </div>
-                    <!-- Bloque: Observaciones -->
+
                     <div class="space-y-2">
                         <label for="client-requirements" class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Requisitos especiales / Observaciones</label>
                         <textarea id="client-requirements" rows="3" placeholder="Ej: Alergias, trona para bebé, mesa exterior, etc."
                             class="w-full bg-surface-light border border-outline rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary transition-all resize-y text-white placeholder:text-text-dim/40"></textarea>
                     </div>
-                    <!-- Bloque: RGPD -->
+
                     <div class="space-y-2">
                         <div class="flex items-start gap-3 bg-white/5 p-4 rounded-xl border border-outline">
                             <input type="checkbox" id="client-rgpd"
@@ -79,16 +701,17 @@
                         </div>
                         <p id="error-client-rgpd" class="text-xs text-error hidden mt-1">Debes aceptar las condiciones de privacidad.</p>
                     </div>
-                    <!-- Error de envío -->
+
                     <p id="error-client-submit" class="text-xs text-error hidden text-center mt-2 font-semibold">No se pudo enviar la solicitud. Inténtalo de nuevo.</p>
-                    <!-- Botón Enviar -->
+
                     <button type="submit"
                         class="w-full bg-primary hover:bg-primary-hover text-white px-6 py-4 rounded-xl text-sm font-bold shadow-lg shadow-primary/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-lg">send</span>
                         Enviar Solicitud de Reserva
                     </button>
                 </form>
-                <!-- Pantalla de Éxito (oculta por defecto) -->
+
+                <!-- Pantalla de Éxito -->
                 <div id="client-success-view" class="hidden flex flex-col items-center text-center space-y-6 py-4">
                     <div class="w-16 h-16 bg-success/15 border border-success/35 text-success rounded-full flex items-center justify-center shadow-lg shadow-success/10 animate-bounce">
                         <span class="material-symbols-outlined text-4xl font-bold">check_circle</span>
@@ -104,6 +727,7 @@
                         Realizar otra solicitud
                     </button>
                 </div>
+
                 <!-- Footer del Portal de Cliente -->
                 <div class="border-t border-outline/30 pt-6 flex justify-between items-center text-[10px] text-text-dim/60">
                     <span>&copy; 2026 ReservaMaster.</span>
@@ -111,21 +735,317 @@
                 </div>
             </div>
         </section>
+
     </main>
+
     <!-- Modal: Nueva Reserva -->
+    <!-- FIX 2: Eliminados los </div></div> sueltos que cerraban de más el modal -->
+    <div id="modal-overlay"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-surface w-full max-w-lg rounded-2xl border border-outline shadow-2xl overflow-hidden scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col"
+            id="modal-content">
+            <div class="p-6 border-b border-outline flex items-center justify-between bg-white/5 shrink-0">
+                <h3 class="text-xl font-bold font-headline flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary">add_circle</span>
+                    Registrar Nueva Reserva
+                </h3>
+                <button onclick="toggleModal(false)" class="text-text-dim hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form class="p-6 md:p-8 space-y-6 overflow-y-auto overflow-x-hidden flex-1" onsubmit="event.preventDefault(); saveReservation();">
+                <!-- Smart Input Entry -->
+                <div class="bg-primary/5 border border-primary/20 p-4 rounded-xl space-y-2 mb-4 group focus-within:border-primary/50 transition-all">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[10px] uppercase tracking-widest font-black text-primary">Entrada Rápida Inteligente</label>
+                        <span class="text-[9px] text-primary/60 font-bold bg-primary/10 px-2 py-0.5 rounded">NLP Local v1.0</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+                        <input type="text" id="res-smart-input" oninput="processSmartInput(this.value)"
+                            placeholder="Ej: Mesa para 4 mañana a las 21:00 soy Juan..."
+                            class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 placeholder:text-primary/30 text-primary font-medium">
+                        <button type="button" onclick="window.processSmartInput(document.getElementById('res-smart-input').value)"
+                            class="px-4 py-1.5 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 rounded-xl text-xs font-bold transition-all shrink-0">
+                            Interpretar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bloque 1: Nombre y Teléfono -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Nombre Cliente</label>
+                        <input type="text" id="res-name" placeholder="Ej: Juan Pérez"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Teléfono</label>
+                        <input type="tel" id="res-phone" placeholder="Ej: 600 000 000"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                    </div>
+                </div>
+
+                <!-- Bloque 2: Fecha y Hora -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Fecha Evento</label>
+                        <input type="date" id="res-date"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Hora</label>
+                        <input type="time" id="res-time"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                    </div>
+                </div>
+
+                <!-- Bloque 3: PAX previstos y PAX confirmados -->
+                <div class="grid grid-cols-2 gap-4 sm:gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">PAX Previstos</label>
+                        <input type="number" id="res-pax-expected" value="2" min="1" max="500"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">PAX Confirmados (opcional)</label>
+                        <input type="number" id="res-pax-confirmed" min="0" max="500" placeholder="Pendiente"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                    </div>
+                </div>
+
+                <!-- Bloque 4: Tipo de reserva y Tipo de evento -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Tipo de Reserva</label>
+                        <select id="res-type"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                            <option value="normal">Reserva normal</option>
+                            <option value="desayuno">Desayuno</option>
+                            <option value="comida">Comida</option>
+                            <option value="cena">Cena</option>
+                            <option value="merienda">Merienda</option>
+                            <option value="privado">Evento privado</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Tipo de Evento</label>
+                        <select id="res-event-type"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                            <option value="normal">Sin evento especial</option>
+                            <option value="cumpleanos">Cumpleaños</option>
+                            <option value="aniversario">Aniversario</option>
+                            <option value="boda">Boda</option>
+                            <option value="preboda">Preboda</option>
+                            <option value="bautizo">Bautizo</option>
+                            <option value="comunion">Comunión</option>
+                            <option value="comida_empresa">Comida de empresa</option>
+                            <option value="cena_empresa">Cena de empresa</option>
+                            <option value="turistico">Grupo turístico</option>
+                            <option value="despedida">Despedida</option>
+                            <option value="familiar">Celebración familiar</option>
+                            <option value="privado">Evento privado</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Bloque 5: Prioridad, Ubicación / Sala y Mesa -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Prioridad</label>
+                        <select id="res-priority"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                            <option value="baja">Baja</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="alta">Alta</option>
+                            <option value="critica">Crítica</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Ubicación / Sala</label>
+                        <select id="res-location"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                            <option value="salon">Salón principal</option>
+                            <option value="terraza">Terraza</option>
+                            <option value="jardin">Jardín</option>
+                            <option value="planta_superior">Planta superior</option>
+                            <option value="privado">Privado</option>
+                            <option value="pendiente" selected>Pendiente asignar</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Mesa asignada</label>
+                        <select id="res-table-number"
+                            class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                            <option value="" selected>Sin asignar</option>
+                            <option value="1">Mesa 1</option><option value="2">Mesa 2</option>
+                            <option value="3">Mesa 3</option><option value="4">Mesa 4</option>
+                            <option value="5">Mesa 5</option><option value="6">Mesa 6</option>
+                            <option value="7">Mesa 7</option><option value="8">Mesa 8</option>
+                            <option value="9">Mesa 9</option><option value="10">Mesa 10</option>
+                            <option value="11">Mesa 11</option><option value="12">Mesa 12</option>
+                            <option value="13">Mesa 13</option><option value="14">Mesa 14</option>
+                            <option value="15">Mesa 15</option><option value="16">Mesa 16</option>
+                            <option value="17">Mesa 17</option><option value="18">Mesa 18</option>
+                            <option value="19">Mesa 19</option><option value="20">Mesa 20</option>
+                            <option value="21">Mesa 21</option><option value="22">Mesa 22</option>
+                            <option value="23">Mesa 23</option>
+                            <option value="51">Mesa 51</option><option value="52">Mesa 52</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Gestión de Eventos Especiales (Panel Operativo) -->
+                <div id="event-management-section" class="border-t border-outline pt-6 space-y-6 hidden">
+                    <h4 class="text-xs font-headline font-extrabold uppercase tracking-widest text-primary flex items-center gap-2">
+                        <span class="material-symbols-outlined text-base">manage_accounts</span>
+                        Gestión Operativa del Evento
+                    </h4>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Estado del Evento</label>
+                            <select id="res-event-status"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                                <option value="consulta">Consulta</option>
+                                <option value="presupuesto_enviado">Presupuesto enviado</option>
+                                <option value="confirmado">Confirmado</option>
+                                <option value="celebrado">Celebrado</option>
+                                <option value="cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Presupuesto Total (€)</label>
+                            <input type="number" id="res-total-budget" placeholder="Ej: 1500.00" min="0" step="0.01"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Menú Acordado</label>
+                            <input type="text" id="res-menu-agreed" placeholder="Ej: Menú Boda Premium A"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Estado del Menú</label>
+                            <select id="res-menu-status"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                                <option value="pendiente">Pendiente</option>
+                                <option value="negociacion">En negociación</option>
+                                <option value="confirmado">Confirmado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Responsable (Categoría)</label>
+                            <select id="res-event-manager"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                                <option value="">Sin asignar</option>
+                                <option value="direccion">Dirección</option>
+                                <option value="sala">Sala</option>
+                                <option value="cocina">Cocina</option>
+                                <option value="comercial">Comercial/Eventos</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Nombre Responsable Real</label>
+                            <input type="text" id="res-event-manager-name" placeholder="Ej: Carlos Gómez"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                        </div>
+                    </div>
+
+                    <div class="border-t border-outline/50 pt-4 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="res-deposit-received" onchange="toggleDepositFields()"
+                                    class="rounded bg-surface-light border-outline text-primary focus:ring-primary focus:ring-offset-0 focus:ring-1">
+                                <label for="res-deposit-received" class="text-xs font-bold text-text cursor-pointer select-none">Señal / Depósito recibido</label>
+                            </div>
+                        </div>
+
+                        <div id="deposit-details-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 hidden">
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Importe Señal (€)</label>
+                                <input type="number" id="res-deposit-amount" placeholder="0.00" min="0" step="0.01"
+                                    class="w-full bg-surface-light border-outline rounded-xl px-4 py-2 text-sm focus:ring-primary focus:border-primary transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Fecha Señal</label>
+                                <input type="date" id="res-deposit-date"
+                                    class="w-full bg-surface-light border-outline rounded-xl px-4 py-2 text-sm focus:ring-primary focus:border-primary transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Estado Económico</label>
+                                <select id="res-payment-status"
+                                    class="w-full bg-surface-light border-outline rounded-xl px-4 py-2 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
+                                    <option value="pendiente">Pendiente</option>
+                                    <option value="senal_recibida">Señal recibida</option>
+                                    <option value="pagado_completo">Pagado completo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 border-t border-outline/50 pt-4">
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Fecha Última Revisión</label>
+                            <input type="date" id="res-last-reviewed"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Fecha Límite Confirmación</label>
+                            <input type="date" id="res-confirmation-deadline"
+                                class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque 6: Requisitos Especiales -->
+                <div class="space-y-2">
+                    <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Requisitos Especiales</label>
+                    <textarea id="res-special-requirements" rows="3" placeholder="Ej: Alergias, intolerancias, movilidad reducida..."
+                        class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all resize-y"></textarea>
+                </div>
+
+                <!-- Bloque 7: Notas internas -->
+                <div class="space-y-2">
+                    <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Notas internas</label>
+                    <textarea id="res-notes" rows="3" placeholder="Ej: Mesa cerca de la ventana, menú especial..."
+                        class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all resize-y"></textarea>
+                </div>
+
+                <!-- FIX 3: Estado visible siempre en admin (creación y edición) -->
+                <div class="space-y-2" id="res-status-container">
                     <label class="text-[10px] uppercase tracking-widest font-bold text-text-dim">Estado de la Reserva</label>
+                    <!-- FIX 4: Select sin opciones duplicadas, todas con value único y correcto -->
                     <select id="res-status"
                         class="w-full bg-surface-light border-outline rounded-xl px-4 py-3 text-sm focus:ring-primary focus:border-primary transition-all appearance-none">
-                        <option value="pendiente">Pendiente de validación</option>
                         <option value="pendiente_validacion">Pendiente de validación (Cliente)</option>
                         <option value="pendiente">Pendiente</option>
                         <option value="confirmada">Confirmada</option>
                         <option value="incompleta">Incompleta</option>
                         <option value="cancelada">Cancelada</option>
+                        <option value="no_show">No show</option>
+                    </select>
+                </div>
+
+                <!-- Bloque 8: Consentimiento RGPD -->
+                <div class="flex items-start gap-3 bg-white/5 p-4 rounded-xl border border-outline">
+                    <input type="checkbox" id="res-privacy-accept" required
+                        class="mt-1 rounded bg-surface-light border-outline text-primary focus:ring-primary focus:ring-offset-0 focus:ring-1">
+                    <label for="res-privacy-accept" class="text-xs text-text-dim leading-relaxed cursor-pointer select-none">
+                        Acepto que mis datos sean tratados únicamente para gestionar mi solicitud de reserva.
+                    </label>
+                </div>
+                <p class="text-[10px] text-text-dim/60 leading-normal text-center mt-2">
                     Tus datos se usarán solo para gestionar la reserva y no se compartirán con terceros.
                 </p>
-                <!-- Bloque 9: Botones Guardar Reserva / Cancelar -->
-                <!-- Bloque 9: Botones Guardar Reserva / Cancelar / WhatsApp -->
+
+                <!-- Bloque 9: Botones -->
                 <div class="relative sm:sticky sm:bottom-0 bg-surface pt-4 pb-6 border-t border-outline flex gap-4 mt-6 shrink-0 z-10 -mx-6 px-6 md:-mx-8 md:px-8">
                     <button type="button" id="btn-whatsapp" onclick="window.contactWhatsApp()"
                         class="hidden bg-[#25D366] hover:bg-[#128C7E] text-white px-5 py-3 rounded-xl text-sm font-bold shadow-lg shadow-green-500/20 transition-all active:scale-95 flex items-center justify-center gap-2">
@@ -137,38 +1057,232 @@
                     <button type="button" onclick="toggleModal(false)"
                         class="flex-1 px-6 py-3 rounded-xl border border-outline text-sm font-bold hover:bg-white/5 transition-all">Cancelar</button>
                     <button type="submit" id="btn-submit-reservation"
+                        class="flex-1 bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg shadow-primary/20 transition-all active:scale-95">Guardar Reserva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core App Logic -->
+    <script>
+        // --- 1. CONSTANTS & STATE ---
+        const STORAGE_KEY = 'crm_reservas_data';
+        const DEMO_DATA = [
+            { id: 'RM-2024-001', name: 'Juan Pérez', phone: '600 123 456', date: '2026-05-07', time: '14:00', pax: 4, paxExpected: 4, paxConfirmed: 4, status: 'confirmada', type: 'normal', eventType: 'normal', notes: '', createdAt: '2026-05-01T10:00:00Z', lastReviewedAt: '2026-05-01', priority: 'normal', location: 'salon', specialRequirements: 'Sin cebolla para un comensal', confirmationDeadline: '' },
+            { id: 'RM-2024-002', name: 'María García', phone: '611 987 654', date: '2026-05-06', time: '21:30', pax: 12, paxExpected: 12, paxConfirmed: null, status: 'pendiente', type: 'normal', eventType: 'boda', notes: 'Mesa de novios, requiere decoración floral.', createdAt: '2026-05-01T11:30:00Z', lastReviewedAt: '2026-05-10', eventStatus: 'consulta', totalBudget: 2500, menuAgreed: 'Menú Boda Oro', menuStatus: 'negociacion', eventManagerCategory: 'comercial', eventManagerName: 'Ana Belén', depositReceived: false, depositAmount: 0, depositDate: '', paymentStatus: 'pendiente', priority: 'critica', location: 'jardin', specialRequirements: '1 Silla de ruedas, 1 celíaco', confirmationDeadline: '2026-05-20' },
+            { id: 'RM-2024-003', name: 'Anónimo', phone: '', date: '2026-05-09', time: '13:30', pax: 2, paxExpected: 2, paxConfirmed: null, status: 'incompleta', type: 'normal', eventType: 'normal', notes: '', createdAt: '2026-05-02T15:00:00Z', lastReviewedAt: '2026-05-02', priority: 'normal', location: 'pendiente', specialRequirements: '', confirmationDeadline: '' }
+        ];
+
+        let reservations = [];
+        let activeAlerts = [];
+        let currentView = 'dashboard';
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let editingId = null;
+
+        const CONFIG_KEY = 'crm_reservas_config';
+        const defaultConfig = { maxPaxPerHour: 20, maxReservationsPerHour: 3 };
+        let appConfig = { ...defaultConfig };
+
+        let currentConflicts = {
+            duplicates: new Map(),
+            overcapacity: new Map(),
+            congestion: new Map()
+        };
+
+        function loadConfig() {
+            const saved = localStorage.getItem(CONFIG_KEY);
+            if (saved) {
+                try { appConfig = { ...defaultConfig, ...JSON.parse(saved) }; }
+                catch (e) { console.error("Error loading config", e); }
+            }
+            const maxPaxInput = document.getElementById('cfg-max-pax');
+            const maxResInput = document.getElementById('cfg-max-res');
+            if (maxPaxInput) maxPaxInput.value = appConfig.maxPaxPerHour;
+            if (maxResInput) maxResInput.value = appConfig.maxReservationsPerHour;
+        }
+
+        window.updateConflictConfig = function (key, value) {
+            appConfig[key] = parseInt(value) || defaultConfig[key];
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig));
+            syncAppState();
+        };
+
+        // FIX 5: getTodayStr definida UNA SOLA VEZ (eliminada la versión duplicada)
+        const getTodayStr = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+
+        // --- 2. DATA SERVICE ---
+        const DataService = {
+            async getAll() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try { return JSON.parse(saved); }
+                    catch (e) { console.error("DataService: Error parsing storage", e); return [...DEMO_DATA]; }
+                }
+                return [...DEMO_DATA];
+            },
+
+            async create(data) {
+                let maxId = 0;
+                reservations.forEach(r => {
+                    if (r.id && r.id.startsWith('RM-')) {
+                        const parts = r.id.split('-');
+                        if (parts.length === 3) {
+                            const num = parseInt(parts[2]);
+                            if (!isNaN(num) && num > maxId) maxId = num;
+                        }
+                    }
+                });
+                const newRes = {
+                    id: `RM-${new Date().getFullYear()}-${String(maxId + 1).padStart(3, '0')}`,
+                    ...data,
+                    createdAt: data.createdAt || new Date().toISOString(),
+                    timestamp: new Date().toISOString()
+                };
+                reservations.unshift(newRes);
+                this._persist();
+                SyncService.push(newRes);
+                return newRes;
+            },
+
+            async update(id, data) {
+                const index = reservations.findIndex(r => r.id === id);
+                if (index !== -1) {
+                    reservations[index] = { ...reservations[index], ...data, timestamp: new Date().toISOString() };
+                    this._persist();
+                    SyncService.push(reservations[index]);
+                    return reservations[index];
+                }
+                throw new Error("Reserva no encontrada");
+            },
+
+            async delete(id) {
+                if (!id) return false;
+                const deletedRes = reservations.find(r => r.id === id);
+                reservations = reservations.filter(r => r.id !== id);
+                this._persist();
+                if (deletedRes) SyncService.push({ ...deletedRes, _deleted: true });
+                return true;
+            },
+
+            _persist() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(reservations));
+            }
+        };
+
+        async function loadApp() {
+            reservations = await DataService.getAll();
+            syncAppState();
+        }
+
+        function syncAppState() {
+            detectConflicts();
+            updateAlerts();
+            updateKPIs();
+            renderConflictBanner();
+            renderCurrentView();
+        }
+
+        window.editReservation = function (id) {
+            const res = reservations.find(r => r.id === id);
+            if (!res) return console.error("Reservation not found");
+
+            editingId = id;
+            try {
+                document.getElementById('res-name').value = res.name || '';
+                document.getElementById('res-phone').value = res.phone || '';
+                document.getElementById('res-date').value = res.date || '';
+                document.getElementById('res-time').value = res.time || '';
+                document.getElementById('res-pax-expected').value = res.paxExpected || res.pax || 2;
+                document.getElementById('res-pax-confirmed').value = (res.paxConfirmed !== null && res.paxConfirmed !== undefined) ? res.paxConfirmed : '';
+                document.getElementById('res-status').value = res.status || 'pendiente';
+                document.getElementById('res-type').value = res.type || 'normal';
+                document.getElementById('res-event-type').value = res.eventType || 'normal';
+                document.getElementById('res-priority').value = res.priority || 'normal';
+                document.getElementById('res-location').value = res.location || 'pendiente';
+                document.getElementById('res-table-number').value = res.tableNumber || '';
+                document.getElementById('res-special-requirements').value = res.specialRequirements || '';
+                document.getElementById('res-confirmation-deadline').value = res.confirmationDeadline || '';
+                document.getElementById('res-notes').value = res.notes || '';
+                document.getElementById('res-event-status').value = res.eventStatus || 'consulta';
+                document.getElementById('res-total-budget').value = res.totalBudget || '';
+                document.getElementById('res-menu-agreed').value = res.menuAgreed || '';
+                document.getElementById('res-menu-status').value = res.menuStatus || 'pendiente';
+                document.getElementById('res-event-manager').value = res.eventManagerCategory || '';
+                document.getElementById('res-event-manager-name').value = res.eventManagerName || '';
+                document.getElementById('res-deposit-received').checked = !!res.depositReceived;
+                document.getElementById('res-deposit-amount').value = res.depositAmount || '';
+                document.getElementById('res-deposit-date').value = res.depositDate || '';
+                document.getElementById('res-payment-status').value = res.paymentStatus || 'pendiente';
+                document.getElementById('res-last-reviewed').value = res.lastReviewedAt ? res.lastReviewedAt.split('T')[0] : getTodayStr();
+
+                const privacyCheckbox = document.getElementById('res-privacy-accept');
+                if (privacyCheckbox) privacyCheckbox.checked = true;
+
+                const smartInput = document.getElementById('res-smart-input');
+                if (smartInput) smartInput.value = '';
+
+                toggleEventSection();
+                toggleDepositFields();
+
+                window.toggleModal(true, 'Editar Reserva');
+            } catch (e) {
+                console.error("Error populating modal:", e);
+            }
+        };
+
+        window.toggleModal = function (show, title = 'Registrar Nueva Reserva') {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            const modalTitle = document.querySelector('#modal-content h3');
+
+            if (show) {
+                if (modalTitle) {
+                    modalTitle.innerHTML = `<span class="material-symbols-outlined text-primary">${editingId ? 'edit_note' : 'add_circle'}</span> ${title}`;
+                }
+                const submitBtn = document.getElementById('btn-submit-reservation');
+                if (submitBtn) submitBtn.innerText = editingId ? 'Actualizar Reserva' : 'Guardar Reserva';
+
+                overlay.classList.remove('hidden');
                 overlay.classList.add('flex');
                 setTimeout(() => content.classList.replace('scale-95', 'scale-100'), 10);
-                // Show/hide status container depending on mode
-                // Keep status container visible for both creation and editing
+
+                // FIX 6: statusContainer siempre visible en el panel admin (tanto creación como edición)
                 const statusContainer = document.getElementById('res-status-container');
-                if (statusContainer) {
-                    statusContainer.classList.remove('hidden');
-                }
-                // Show/hide WhatsApp button depending on edit state
+                if (statusContainer) statusContainer.classList.remove('hidden');
+
+                // FIX 7: Botón WhatsApp: solo visible al editar una reserva con teléfono
                 const waBtn = document.getElementById('btn-whatsapp');
                 if (waBtn) {
                     if (editingId) {
-                        statusContainer.classList.remove('hidden');
                         const res = reservations.find(r => r.id === editingId);
-                        if (res && res.phone) {
-                            waBtn.classList.remove('hidden');
-                        } else {
-                            waBtn.classList.add('hidden');
-                        }
+                        waBtn.classList.toggle('hidden', !(res && res.phone));
                     } else {
-                        statusContainer.classList.add('hidden');
                         waBtn.classList.add('hidden');
                     }
                 }
+
+                if (!editingId) {
+                    const smart = document.getElementById('res-smart-input');
+                    if (smart) smart.focus();
+                }
+            } else {
+                content.classList.replace('scale-100', 'scale-95');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                    editingId = null;
+                    clearForm();
+                }, 200);
             }
         };
-        // --- WhatsApp helper and contact logic ---
+
         function getWhatsAppLink(res) {
             let phone = res.phone || '';
-            let cleanPhone = phone.replace(/\D/g, ''); // Keep only numbers
-            
-            // Spanish mobile/landline numbers have 9 digits. If length is 9, prepend '34'
+            let cleanPhone = phone.replace(/\D/g, '');
             if (cleanPhone.length === 9 && (cleanPhone.startsWith('6') || cleanPhone.startsWith('7') || cleanPhone.startsWith('8') || cleanPhone.startsWith('9'))) {
                 cleanPhone = '34' + cleanPhone;
             } else if (cleanPhone.startsWith('0034')) {
@@ -177,28 +1291,26 @@
             if (cleanPhone && !cleanPhone.startsWith('34') && cleanPhone.length <= 10) {
                 cleanPhone = '34' + cleanPhone;
             }
-            
             const pax = res.paxExpected || res.pax || 2;
             const dateFormatted = formatJustDate(res.date);
             const message = `Hola ${res.name || ''}, hemos recibido tu solicitud de reserva para el día ${dateFormatted} a las ${res.time || ''} para ${pax} personas. Para finalizar la reserva, por favor confirma respondiendo a este mensaje.`;
-            
             return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
         }
+
         window.contactWhatsApp = function () {
             if (!editingId) return;
             const res = reservations.find(r => r.id === editingId);
             if (!res) return;
-            const link = getWhatsAppLink(res);
-            window.open(link, '_blank');
+            window.open(getWhatsAppLink(res), '_blank');
         };
+
         window.openWhatsApp = function (id, event) {
             if (event) event.stopPropagation();
             const res = reservations.find(r => r.id === id);
             if (!res) return;
-            const link = getWhatsAppLink(res);
-            window.open(link, '_blank');
+            window.open(getWhatsAppLink(res), '_blank');
         };
-        // --- Client Portal logic & Routing ---
+
         window.initRoleRoute = function () {
             const isAdmin = location.hash === '#admin';
             const aside = document.querySelector('aside');
@@ -206,14 +1318,13 @@
             const header = document.querySelector('header');
             const clientPortalSection = document.getElementById('view-client-portal');
             const adminViewsContainer = document.querySelector('main > div.p-8');
+
             if (isAdmin) {
                 if (aside) aside.classList.remove('hidden');
                 if (main) main.classList.add('ml-64');
                 if (header) header.classList.remove('hidden');
                 if (clientPortalSection) clientPortalSection.classList.add('hidden');
                 if (adminViewsContainer) adminViewsContainer.classList.remove('hidden');
-                
-                // Sync data and state when switching to admin panel
                 loadApp();
             } else {
                 if (aside) aside.classList.add('hidden');
@@ -221,42 +1332,29 @@
                 if (header) header.classList.add('hidden');
                 if (clientPortalSection) clientPortalSection.classList.remove('hidden');
                 if (adminViewsContainer) adminViewsContainer.classList.add('hidden');
-                
                 window.resetClientPortal();
             }
         };
+
         window.resetClientPortal = function () {
             const form = document.getElementById('client-booking-form');
-            if (form) {
-                form.reset();
-                form.classList.remove('hidden');
-            }
-            
-            // Clear any error states and messages
-            const errorIds = ['name', 'phone', 'date', 'time', 'pax', 'rgpd'];
-            errorIds.forEach(id => {
+            if (form) { form.reset(); form.classList.remove('hidden'); }
+            ['name', 'phone', 'date', 'time', 'pax', 'rgpd'].forEach(id => {
                 const errEl = document.getElementById(`error-client-${id}`);
                 if (errEl) errEl.classList.add('hidden');
                 const inputEl = document.getElementById(`client-${id}`);
                 if (inputEl) inputEl.classList.remove('border-error', 'ring-1', 'ring-error');
             });
-            
-            // Hide submit error text
             const submitError = document.getElementById('error-client-submit');
             if (submitError) submitError.classList.add('hidden');
-            // Hide success screen
             const successView = document.getElementById('client-success-view');
             if (successView) successView.classList.add('hidden');
-            
-            // Populate today date as minimum
             const clientDateInput = document.getElementById('client-date');
-            if (clientDateInput) {
-                clientDateInput.min = getTodayStr();
-            }
+            if (clientDateInput) clientDateInput.min = getTodayStr();
         };
+
         window.submitClientReservation = async function (event) {
             event.preventDefault();
-            
             const nameEl = document.getElementById('client-name');
             const phoneEl = document.getElementById('client-phone');
             const dateEl = document.getElementById('client-date');
@@ -264,36 +1362,20 @@
             const paxEl = document.getElementById('client-pax');
             const rgpdEl = document.getElementById('client-rgpd');
             const reqsEl = document.getElementById('client-requirements');
-            
             let hasError = false;
-            
-            // Clear errors first
-            const errorIds = ['name', 'phone', 'date', 'time', 'pax', 'rgpd'];
-            errorIds.forEach(id => {
+
+            ['name', 'phone', 'date', 'time', 'pax', 'rgpd'].forEach(id => {
                 const errEl = document.getElementById(`error-client-${id}`);
                 if (errEl) errEl.classList.add('hidden');
                 const inputEl = document.getElementById(`client-${id}`);
                 if (inputEl) inputEl.classList.remove('border-error', 'ring-1', 'ring-error');
             });
-            
             const submitError = document.getElementById('error-client-submit');
             if (submitError) submitError.classList.add('hidden');
-            
-            // 1. Validation Name
-            if (!nameEl.value.trim()) {
-                document.getElementById('error-client-name').classList.remove('hidden');
-                nameEl.classList.add('border-error', 'ring-1', 'ring-error');
-                hasError = true;
-            }
-            
-            // 2. Validation Phone
-            if (!phoneEl.value.trim()) {
-                document.getElementById('error-client-phone').classList.remove('hidden');
-                phoneEl.classList.add('border-error', 'ring-1', 'ring-error');
-                hasError = true;
-            }
-            
-            // 3. Validation Date
+
+            if (!nameEl.value.trim()) { document.getElementById('error-client-name').classList.remove('hidden'); nameEl.classList.add('border-error', 'ring-1', 'ring-error'); hasError = true; }
+            if (!phoneEl.value.trim()) { document.getElementById('error-client-phone').classList.remove('hidden'); phoneEl.classList.add('border-error', 'ring-1', 'ring-error'); hasError = true; }
+
             const selectedDate = dateEl.value;
             const todayStr = getTodayStr();
             if (!selectedDate) {
@@ -309,182 +1391,1095 @@
                 dateEl.classList.add('border-error', 'ring-1', 'ring-error');
                 hasError = true;
             }
-            
-            // 4. Validation Time
-            if (!timeEl.value) {
-                document.getElementById('error-client-time').classList.remove('hidden');
-                timeEl.classList.add('border-error', 'ring-1', 'ring-error');
-                hasError = true;
-            }
-            
-            // 5. Validation PAX
+            if (!timeEl.value) { document.getElementById('error-client-time').classList.remove('hidden'); timeEl.classList.add('border-error', 'ring-1', 'ring-error'); hasError = true; }
+
             const paxValue = parseInt(paxEl.value);
-            if (isNaN(paxValue) || paxValue < 1 || paxValue > 500) {
-                document.getElementById('error-client-pax').classList.remove('hidden');
-                paxEl.classList.add('border-error', 'ring-1', 'ring-error');
-                hasError = true;
-            }
-            
-            // 6. Validation RGPD
-            if (!rgpdEl.checked) {
-                document.getElementById('error-client-rgpd').classList.remove('hidden');
-                hasError = true;
-            }
-            
+            if (isNaN(paxValue) || paxValue < 1 || paxValue > 500) { document.getElementById('error-client-pax').classList.remove('hidden'); paxEl.classList.add('border-error', 'ring-1', 'ring-error'); hasError = true; }
+            if (!rgpdEl.checked) { document.getElementById('error-client-rgpd').classList.remove('hidden'); hasError = true; }
+
             if (hasError) {
                 const firstErrInput = ['client-name', 'client-phone', 'client-date', 'client-time', 'client-pax'].find(id => {
                     const el = document.getElementById(id);
                     return el && el.classList.contains('border-error');
                 });
-                if (firstErrInput) {
-                    document.getElementById(firstErrInput).focus();
-                }
+                if (firstErrInput) document.getElementById(firstErrInput).focus();
                 return;
             }
-            
-            // Structure data matching minimum required schema for clients
+
             const data = {
-                name: nameEl.value.trim(),
-                phone: phoneEl.value.trim(),
-                date: selectedDate,
-                time: timeEl.value,
-                pax: paxValue,
-                paxExpected: paxValue,
-                paxConfirmed: "",
-                status: "pendiente_validacion",
-                type: "normal",
-                eventType: "normal",
-                priority: "normal",
-                location: "pendiente",
-                tableNumber: "",
-                specialRequirements: reqsEl.value.trim(),
-                notes: "",
-                rgpdAccepted: true,
-                source: "cliente"
+                name: nameEl.value.trim(), phone: phoneEl.value.trim(), date: selectedDate,
+                time: timeEl.value, pax: paxValue, paxExpected: paxValue, paxConfirmed: "",
+                status: "pendiente_validacion", type: "normal", eventType: "normal",
+                priority: "normal", location: "pendiente", tableNumber: "",
+                specialRequirements: reqsEl.value.trim(), notes: "", rgpdAccepted: true, source: "cliente"
             };
-            
+
             try {
-                // Save in backend/storage
                 await DataService.create(data);
-                
-                // Fetch latest and update app state
                 reservations = await DataService.getAll();
                 syncAppState();
-                // Display success screen
                 document.getElementById('client-booking-form').classList.add('hidden');
                 document.getElementById('client-success-view').classList.remove('hidden');
             } catch (err) {
                 console.error("Error creating public reservation:", err);
-                if (submitError) {
-                    submitError.classList.remove('hidden');
-                } else {
-                    alert("No se pudo enviar la solicitud. Inténtalo de nuevo.");
-                }
+                if (submitError) submitError.classList.remove('hidden');
             }
         };
+
         window.switchView = function (viewId) {
             currentView = viewId;
             document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+            const navBtn = document.getElementById(`nav-${viewId}`);
+            if (navBtn) navBtn.classList.add('active');
+
+            const titles = {
+                dashboard: { main: 'Dashboard Global', sub: 'Resumen de operaciones' },
+                reservations: { main: 'Listado de Reservas', sub: 'Historial completo y gestión' },
+                clients: { main: 'Directorio de Clientes', sub: 'Gestión de base de datos' },
+                alerts: { main: 'Centro de Alertas', sub: 'Notificaciones críticas del sistema' },
+                privacy: { main: 'Políticas de Privacidad', sub: 'Tratamiento de datos personales' },
+                settings: { main: 'Configuración y Datos', sub: 'Gestión de importación y exportación' }
+            };
+            document.getElementById('view-title').innerText = titles[viewId].main;
+            document.getElementById('view-subtitle').innerText = titles[viewId].sub;
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.toggle('active', sec.id === `view-${viewId}`);
+            });
+            renderCurrentView();
+        };
+
+        function clearForm() {
+            document.querySelectorAll('#modal-content input, #modal-content select, #modal-content textarea').forEach(el => {
+                if (el.tagName === 'SELECT') {
+                    if (el.id === 'res-type' || el.id === 'res-event-type') el.value = 'normal';
+                    else if (el.id === 'res-event-status') el.value = 'consulta';
+                    else if (el.id === 'res-menu-status') el.value = 'pendiente';
+                    else if (el.id === 'res-event-manager') el.value = '';
+                    else if (el.id === 'res-payment-status') el.value = 'pendiente';
+                    else if (el.id === 'res-priority') el.value = 'normal';
+                    else if (el.id === 'res-location') el.value = 'pendiente';
+                    else if (el.id === 'res-table-number') el.value = '';
+                    else if (el.id === 'res-status') el.value = 'pendiente_validacion';
+                    else el.value = 'pendiente';
+                }
+                else if (el.type === 'checkbox') el.checked = false;
+                else if (el.type === 'number') { if (el.id === 'res-pax-expected') el.value = 2; else el.value = ''; }
+                else el.value = '';
+                el.classList.remove('border-error', 'ring-1', 'ring-error');
+            });
+            const smartInput = document.getElementById('res-smart-input');
+            if (smartInput) smartInput.value = '';
+            // FIX 8: toggleEventSection al limpiar para ocultar el panel de eventos si quedó abierto
+            const section = document.getElementById('event-management-section');
+            if (section) section.classList.add('hidden');
+            const details = document.getElementById('deposit-details-grid');
+            if (details) details.classList.add('hidden');
+        }
+
+        function toggleEventSection() {
+            const eventType = document.getElementById('res-event-type').value;
+            const section = document.getElementById('event-management-section');
+            if (eventType && eventType !== 'normal') section.classList.remove('hidden');
+            else section.classList.add('hidden');
+        }
+
+        window.toggleDepositFields = function () {
+            const checkbox = document.getElementById('res-deposit-received');
+            const details = document.getElementById('deposit-details-grid');
+            const paymentStatusSelect = document.getElementById('res-payment-status');
+            if (checkbox && checkbox.checked) {
+                if (details) details.classList.remove('hidden');
+                if (paymentStatusSelect && paymentStatusSelect.value === 'pendiente') paymentStatusSelect.value = 'senal_recibida';
+            } else {
+                if (details) details.classList.add('hidden');
+                if (paymentStatusSelect) paymentStatusSelect.value = 'pendiente';
+            }
+        };
+
+        // --- SMART NLP LOGIC ---
+        function parseQuickInput(text) {
+            const input = text.toLowerCase();
+            const phone = extractPhone(input);
+            let cleanedInputForPax = input;
+            if (phone) {
+                const phoneMatch = input.match(/(?:\+34|0034|tel|telefono|teléfono|es)\s*([6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3})/) ||
+                    input.match(/([6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3})/);
+                if (phoneMatch) cleanedInputForPax = input.replace(phoneMatch[0], ' ');
+                else cleanedInputForPax = input.replace(phone, ' ');
+            }
+            cleanedInputForPax = cleanedInputForPax.replace(/\s+/g, ' ').trim();
+
+            let pax = extractPax(cleanedInputForPax);
+            let paxError = false;
+            if (pax !== null && pax > 500) { paxError = true; pax = null; }
+
+            return {
+                pax, paxError,
+                date: extractDate(input),
+                time: extractTime(input),
+                phone,
+                name: extractName(text),
+                type: extractReservationType(input),
+                eventType: extractEventType(input),
+                specialRequirements: extractSpecialRequirements(text)
+            };
+        }
+
+        function extractReservationType(input) {
+            if (input.includes('comida de empresa') || input.includes('comida empresa')) return 'comida';
+            if (input.includes('cena de empresa') || input.includes('cena empresa')) return 'cena';
+            if (input.includes('comida')) return 'comida';
+            if (input.includes('cena')) return 'cena';
+            if (input.includes('desayuno')) return 'desayuno';
+            if (input.includes('merienda')) return 'merienda';
+            if (input.includes('privado')) return 'privado';
+            return null;
+        }
+
+        function extractEventType(input) {
+            if (input.includes('comida de empresa') || input.includes('comida empresa')) return 'comida_empresa';
+            if (input.includes('cena de empresa') || input.includes('cena empresa')) return 'cena_empresa';
+            if (input.includes('boda') && !input.includes('preboda')) return 'boda';
+            if (input.includes('preboda')) return 'preboda';
+            if (input.includes('bautizo')) return 'bautizo';
+            if (input.includes('comunion') || input.includes('comunión')) return 'comunion';
+            if (input.includes('aniversario')) return 'aniversario';
+            if (input.includes('cumple')) return 'cumpleanos';
+            if (input.includes('turist') || input.includes('turista')) return 'turistico';
+            if (input.includes('despedida')) return 'despedida';
+            if (input.includes('familiar')) return 'familiar';
+            if (input.includes('privado')) return 'privado';
+            if (input.includes('otro')) return 'otro';
+            return null;
+        }
+
+        function extractSpecialRequirements(text) {
+            const input = text.toLowerCase();
+            const reqs = [];
+            if (input.includes('celiaco') || input.includes('celíaco') || input.includes('celiaca') || input.includes('celíaca') || input.includes('sin gluten') || input.includes('gluten')) reqs.push("Celíaco / sin gluten.");
+            if (input.includes('intolerante a la lactosa') || input.includes('intolerancia a la lactosa') || input.includes('sin lactosa') || input.includes('lactosa')) reqs.push("Intolerante a la lactosa.");
+            if (input.includes('vegano') || input.includes('vegana')) reqs.push("Vegano.");
+            else if (input.includes('vegetariano') || input.includes('vegetariana')) reqs.push("Vegetariano.");
+            if (input.includes('frutos secos') || input.includes('nueces') || input.includes('almendras') || input.includes('cacahuete') || input.includes('cacahuetes')) reqs.push("Alergia a frutos secos.");
+            if (input.includes('marisco') || input.includes('crustáceos') || input.includes('pescado')) reqs.push("Alergia a marisco / pescado.");
+            const hasGeneralAllergyWord = input.includes('alergico') || input.includes('alérgico') || input.includes('alergica') || input.includes('alérgica') || input.includes('alergia') || input.includes('alérgenos') || input.includes('alergeno') || input.includes('alérgeno');
+            if (hasGeneralAllergyWord) {
+                const hasSpecific = input.includes('frutos secos') || input.includes('nueces') || input.includes('almendras') || input.includes('cacahuete') || input.includes('marisco') || input.includes('crustáceos') || input.includes('pescado');
+                if (!hasSpecific) reqs.push("Alergias generales.");
+            }
+            if (input.includes('movilidad reducida') || input.includes('silla de ruedas')) reqs.push("Movilidad reducida.");
+            if (input.includes('trona') || input.includes('bebé') || input.includes('bebe') || input.includes('carro de bebé') || input.includes('carro de bebe')) reqs.push("Trona bebé.");
+            return reqs.join(" ");
+        }
+
+        function getReservationTypeFromTime(timeStr) {
+            if (!timeStr) return null;
+            const parts = timeStr.split(':');
+            if (parts.length < 2) return null;
+            const hour = parseInt(parts[0]);
+            if (isNaN(hour)) return null;
+            if (hour >= 6 && hour < 12) return 'desayuno';
+            if (hour >= 12 && hour < 17) return 'comida';
+            if (hour >= 17 && hour < 20) return 'merienda';
+            return 'cena';
+        }
+
+        window.processSmartInput = function (text) {
+            if (!text.trim()) return;
+            const parsed = parseQuickInput(text);
+            const paxExpectedInput = document.getElementById('res-pax-expected');
+            paxExpectedInput.classList.remove('border-error', 'ring-1', 'ring-error');
+            if (parsed.paxError) paxExpectedInput.classList.add('border-error', 'ring-1', 'ring-error');
+            else if (parsed.pax) paxExpectedInput.value = parsed.pax;
+            if (parsed.date) document.getElementById('res-date').value = parsed.date;
+            if (parsed.time) {
+                document.getElementById('res-time').value = parsed.time;
+                const typeFromTime = getReservationTypeFromTime(parsed.time);
+                if (typeFromTime) document.getElementById('res-type').value = typeFromTime;
+            }
+            if (parsed.type && !parsed.time) document.getElementById('res-type').value = parsed.type;
+            if (parsed.eventType) { document.getElementById('res-event-type').value = parsed.eventType; toggleEventSection(); }
+            if (parsed.phone) document.getElementById('res-phone').value = parsed.phone;
+            if (parsed.name) document.getElementById('res-name').value = parsed.name;
+            if (parsed.specialRequirements) {
+                const specReqInput = document.getElementById('res-special-requirements');
+                if (specReqInput) {
+                    const currentVal = specReqInput.value.trim();
+                    if (currentVal) {
+                        if (!currentVal.toLowerCase().includes(parsed.specialRequirements.toLowerCase())) specReqInput.value = currentVal + "\n" + parsed.specialRequirements;
+                    } else specReqInput.value = parsed.specialRequirements;
+                }
+            }
+            applyBusinessRules();
+        };
+
+        function extractPax(input) {
+            const match = input.match(/(?:mesa para|seremos|somos|pax|comensales?)\s*(\d+)/) || input.match(/(\d+)\s*(?:pax|personas?|comensales?)/);
+            if (match) { const val = parseInt(match[1]); if (val >= 1 && val <= 500) return val; }
+            const words = input.split(/\s+/);
+            for (let word of words) {
+                const val = parseInt(word);
+                if (!isNaN(val) && val >= 1 && val <= 500 && !word.includes(':') && !word.includes('/') && !word.includes('-') && val < 2000) return val;
+            }
+            return null;
+        }
+
+        function extractName(text) {
+            const phoneMatch = text.match(/(?:\+34|0034|tel|telefono|teléfono|es)\s*([6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3})/i) || text.match(/([6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3})/);
+            let targetText = text;
+            if (phoneMatch && phoneMatch.index > 0) {
+                const textBefore = text.substring(0, phoneMatch.index).trim();
+                if (textBefore.length > 0) targetText = textBefore;
+            }
+            const forbiddenWords = new Set(['bebé','bebe','trona','silla','ruedas','movilidad','reducida','celiaco','celíaco','celiaca','celíaca','lactosa','gluten','alergia','alérgico','alergico','vegetariano','vegetariana','vegano','vegana','marisco','pescado','frutos','secos','pax','personas','mesa','reserva','mañana','hoy','comida','cena','desayuno','merienda','para','un','una','y','de','a','las','el','la','en','con','hola','quiero','necesito','sábado','sabado','domingo','lunes','martes','miércoles','miercoles','jueves','viernes','este','esta','estos','estas','al','del','o','nombre','llamo','soy','reservar','grupo','alérgicos','alergicos','intolerante','intolerancia','intolerantes','mi','tel','telefono','teléfono','comensales','boda','preboda','bautizo','comunión','comunion','cumpleaños','cumple','aniversario','despedida','turístico','turistico','privado']);
+            let cleanText = targetText.replace(/(quiero una reserva|necesito una mesa|reserva para|reserva hoy|reserva el|hay un alérgico|hay un alergico|mi telefono es|mi teléfono es|a nombre de|un grupo de)/gi, ' ');
+            cleanText = cleanText.replace(/(comida de empresa|cena de empresa|comida empresa|cena empresa|comida|cena|desayuno|merienda|boda|preboda|bautizo|comunión|comunion|cumpleaños|cumple|aniversario|despedida|turístico|turistico|privado|personas|pax|comensales)/gi, ' ');
+            const indicatorMatch = targetText.match(/(?:soy|me llamo|nombre de?|a nombre de|para)\s+([a-zñáéíóúü\s]+)/i);
+            if (indicatorMatch) {
+                const candidateName = indicatorMatch[1].trim();
+                const parts = candidateName.split(/\s+/);
+                const validParts = [];
+                for (let part of parts) {
+                    const lowerPart = part.toLowerCase();
+                    if (forbiddenWords.has(lowerPart) || /\d/.test(part)) break;
+                    validParts.push(part);
+                }
+                if (validParts.length > 0) {
+                    const name = validParts.join(' ').trim();
+                    if (name.length > 2) return name.split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+                }
+            }
+            const words = cleanText.trim().split(/\s+/);
+            let detectedNameParts = [];
+            for (let word of words) {
+                const cleanWord = word.replace(/[^a-zñáéíóúü]/gi, '');
+                const lowerWord = cleanWord.toLowerCase();
+                if (cleanWord && cleanWord.length > 1 && !forbiddenWords.has(lowerWord) && !/\d/.test(cleanWord)) {
+                    detectedNameParts.push(cleanWord);
+                    if (detectedNameParts.length === 2) break;
+                } else if (detectedNameParts.length > 0) break;
+            }
+            if (detectedNameParts.length > 0) return detectedNameParts.map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+            return null;
+        }
+
+        function extractPhone(input) {
+            const match = input.match(/(?:\+34|0034|tel|telefono|teléfono|es)\s*([6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3})/) || input.match(/([6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3})/);
+            if (match) {
+                let clean = match[1].replace(/[\s\-]/g, '');
+                return input.includes('+34') ? '+34' + clean : clean;
+            }
+            return null;
+        }
+
+        function extractDate(input) {
+            const today = new Date();
+            const dateMatch = input.match(/(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{4}))?/);
+            if (dateMatch) {
+                let day = dateMatch[1].padStart(2, '0');
+                let month = dateMatch[2].padStart(2, '0');
+                let year = dateMatch[3] || today.getFullYear();
+                return `${year}-${month}-${day}`;
+            }
+            const months = { 'enero':'01','febrero':'02','marzo':'03','abril':'04','mayo':'05','junio':'06','julio':'07','agosto':'08','septiembre':'09','octubre':'10','noviembre':'11','diciembre':'12' };
+            const monthNames = Object.keys(months).join('|');
+            const monthRegex = new RegExp(`(\\d{1,2})\\s*(?:de\\s+)?(${monthNames})`, 'i');
+            const monthMatch = input.match(monthRegex);
+            if (monthMatch) {
+                const day = monthMatch[1].padStart(2, '0');
+                const month = months[monthMatch[2].toLowerCase()];
+                return `${today.getFullYear()}-${month}-${day}`;
+            }
+            if (input.includes('hoy')) return getTodayStr();
+            if (input.includes('mañana') && !input.includes('pasado')) {
+                const tomorrow = new Date(today);
+                tomorrow.setDate(today.getDate() + 1);
+                return tomorrow.toISOString().split('T')[0];
+            }
+            if (input.includes('pasado mañana')) {
+                const dayAfter = new Date(today);
+                dayAfter.setDate(today.getDate() + 2);
+                return dayAfter.toISOString().split('T')[0];
+            }
+            const days = { 'lunes':1,'martes':2,'miércoles':3,'miercoles':3,'jueves':4,'viernes':5,'sábado':6,'sabado':6,'domingo':0 };
+            for (let d in days) {
+                if (input.includes(d)) {
+                    const target = days[d];
+                    const current = today.getDay();
+                    let diff = target - current;
+                    if (diff <= 0) diff += 7;
+                    const nextDate = new Date(today);
+                    nextDate.setDate(today.getDate() + diff);
+                    return nextDate.toISOString().split('T')[0];
+                }
+            }
+            return null;
+        }
+
+        function extractTime(input) {
+            const match = input.match(/(\d{1,2})[:h](\d{2})?/) || input.match(/a las\s+(\d{1,2})/);
+            if (match) {
+                let hh = match[1].padStart(2, '0');
+                let mm = match[2] || '00';
+                return `${hh}:${mm}`;
+            }
+            return null;
+        }
+
+        function applyBusinessRules() {
+            const paxExpectedVal = document.getElementById('res-pax-expected').value;
+            const paxExpected = parseInt(paxExpectedVal);
+            const paxExpectedEl = document.getElementById('res-pax-expected');
+            const paxConfirmedVal = document.getElementById('res-pax-confirmed').value;
+            const paxConfirmed = parseInt(paxConfirmedVal);
+            const paxConfirmedEl = document.getElementById('res-pax-confirmed');
+            paxExpectedEl.classList.remove('border-error', 'ring-1', 'ring-error');
+            paxConfirmedEl.classList.remove('border-error', 'ring-1', 'ring-error');
+            if (paxExpectedVal && (paxExpected > 500 || paxExpected < 1 || isNaN(paxExpected))) paxExpectedEl.classList.add('border-error', 'ring-1', 'ring-error');
+            if (paxConfirmedVal && (paxConfirmed > 500 || paxConfirmed < 0 || isNaN(paxConfirmed))) paxConfirmedEl.classList.add('border-error', 'ring-1', 'ring-error');
+        }
+
+        window.saveReservation = async function () {
+            applyBusinessRules();
+            const privacyCheckbox = document.getElementById('res-privacy-accept');
+            if (privacyCheckbox && !privacyCheckbox.checked) {
+                alert("Debes aceptar el tratamiento de datos personales para continuar.");
+                return;
+            }
+            const paxExpected = parseInt(document.getElementById('res-pax-expected').value) || 2;
+            const paxConfirmedVal = document.getElementById('res-pax-confirmed').value;
+            const paxConfirmed = paxConfirmedVal !== '' ? parseInt(paxConfirmedVal) : null;
+
+            const data = {
+                name: document.getElementById('res-name').value.trim(),
+                phone: document.getElementById('res-phone').value.trim(),
+                date: document.getElementById('res-date').value,
+                time: document.getElementById('res-time').value,
+                paxExpected,
+                paxConfirmed,
+                status: document.getElementById('res-status').value,
+                type: document.getElementById('res-type').value,
+                eventType: document.getElementById('res-event-type').value,
+                priority: document.getElementById('res-priority').value,
+                location: document.getElementById('res-location').value,
+                tableNumber: document.getElementById('res-table-number').value,
+                specialRequirements: document.getElementById('res-special-requirements').value.trim(),
+                confirmationDeadline: document.getElementById('res-confirmation-deadline').value,
+                notes: document.getElementById('res-notes').value.trim(),
+                eventStatus: document.getElementById('res-event-status').value,
+                totalBudget: parseFloat(document.getElementById('res-total-budget').value) || 0,
+                menuAgreed: document.getElementById('res-menu-agreed').value.trim(),
+                menuStatus: document.getElementById('res-menu-status').value,
+                eventManagerCategory: document.getElementById('res-event-manager').value,
+                eventManagerName: document.getElementById('res-event-manager-name').value.trim(),
+                depositReceived: document.getElementById('res-deposit-received').checked,
+                depositAmount: parseFloat(document.getElementById('res-deposit-amount').value) || 0,
+                depositDate: document.getElementById('res-deposit-date').value,
+                paymentStatus: document.getElementById('res-payment-status').value,
+                lastReviewedAt: document.getElementById('res-last-reviewed').value || getTodayStr()
+            };
+            data.pax = (data.paxConfirmed !== null && !isNaN(data.paxConfirmed)) ? data.paxConfirmed : data.paxExpected;
+
+            if (!data.name || !data.phone || !data.date || !data.time) { alert("Por favor, rellena los campos obligatorios"); return; }
+            if (data.paxExpected > 500 || data.paxExpected < 1 || isNaN(data.paxExpected)) { alert("El número de PAX Previstos debe estar entre 1 y 500"); return; }
+            if (data.paxConfirmed !== null && (data.paxConfirmed > 500 || data.paxConfirmed < 0 || isNaN(data.paxConfirmed))) { alert("El número de PAX Confirmados debe estar entre 0 y 500"); return; }
+
+            try {
+                if (editingId) {
+                    const original = reservations.find(r => r.id === editingId);
                     data.createdAt = original ? original.createdAt : new Date().toISOString();
                     await DataService.update(editingId, data);
+                    // FIX 9: Toast de éxito también al actualizar (faltaba)
+                    showToast("Reserva actualizada con éxito", "success");
                 } else {
-                    data.status = 'pendiente'; // Force new reservations to Pending
-                    data.status = document.getElementById('res-status').value || 'pendiente_validacion';
+                    // FIX 10: data.status ya viene del select en data{}, no sobreescribir con valor redundante
                     data.createdAt = new Date().toISOString();
                     await DataService.create(data);
-                 }
-                window.toggleModal(false);
-            const styles = {
-                confirmada: 'bg-success/10 text-success border-success/20',
-                pendiente: 'bg-warning/10 text-warning border-warning/20',
-                pendiente_validacion: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
-                incompleta: 'bg-primary/10 text-primary border-primary/20',
-                cancelada: 'bg-error/10 text-error border-error/20',
-                no_show: 'bg-pending/10 text-pending border-pending/20'
-            };
-            const labels = {
-                pendiente: 'Pendiente de validación',
-                pendiente: 'Pendiente',
-                pendiente_validacion: 'Pte. Validación',
-                confirmada: 'Confirmada',
-                incompleta: 'Incompleta',
-                cancelada: 'Cancelada',
-            const styles = {
-                confirmada: 'bg-success/10 text-success border-success/20 focus:ring-success/50',
-                pendiente: 'bg-warning/10 text-warning border-warning/20 focus:ring-warning/50',
-                pendiente_validacion: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 focus:ring-indigo-500/50',
-                incompleta: 'bg-primary/10 text-primary border-primary/20 focus:ring-primary/50',
-                cancelada: 'bg-error/10 text-error border-error/20 focus:ring-error/50',
-                no_show: 'bg-pending/10 text-pending border-pending/20 focus:ring-pending/50'
-            };
-            const currentStyle = styles[status] || styles.incompleta;
-            
-            return `
-                <select onchange="window.updateReservationStatus('${res.id}', this.value)" onclick="event.stopPropagation()"
-                    class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ${currentStyle} bg-surface cursor-pointer focus:outline-none focus:ring-1 pr-6 text-center transition-all">
-                    <option value="pendiente_validacion" ${status === 'pendiente_validacion' ? 'selected' : ''} class="bg-surface text-indigo-400 font-bold">Pte. Validación</option>
-                    <option value="pendiente" ${status === 'pendiente' ? 'selected' : ''} class="bg-surface text-warning font-bold">Pendiente</option>
-                    <option value="confirmada" ${status === 'confirmada' ? 'selected' : ''} class="bg-surface text-success font-bold">Confirmada</option>
-                    <option value="incompleta" ${status === 'incompleta' ? 'selected' : ''} class="bg-surface text-primary font-bold">Incompleta</option>
-                } else if (currentFilter.startsWith('event_')) {
-                    const filterType = currentFilter.replace('event_', '');
-                    matchesFilter = (res.eventType || 'normal') === filterType;
-                } else if (currentFilter === 'pendiente') {
-                    matchesFilter = res.status === 'pendiente' || res.status === 'pendiente_validacion';
-                } else {
-                    matchesFilter = res.status === currentFilter;
+                    showToast("Reserva creada con éxito", "success");
                 }
-                    </td>
+                window.toggleModal(false);
+                syncAppState();
+            } catch (e) {
+                console.error("Error saving reservation", e);
+                alert("Error al guardar la reserva");
+            }
+        };
+
+        window.deleteReservation = async function (id) {
+            if (confirm("¿Está seguro que desea eliminar esta reserva?")) {
+                await DataService.delete(id);
+                syncAppState();
+            }
+        };
+
+        function formatDateString(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const date = new Date(dateStr);
+                if (isNaN(date.getTime())) return dateStr;
+                const d = String(date.getDate()).padStart(2, '0');
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const y = date.getFullYear();
+                const hh = String(date.getHours()).padStart(2, '0');
+                const mm = String(date.getMinutes()).padStart(2, '0');
+                return `${d}/${m}/${y} ${hh}:${mm}`;
+            } catch (e) { return dateStr; }
+        }
+
+        function formatJustDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const parts = dateStr.split('-');
+                if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+                const date = new Date(dateStr);
+                if (isNaN(date.getTime())) return dateStr;
+                return `${String(date.getDate()).padStart(2,'0')}/${String(date.getMonth()+1).padStart(2,'0')}/${date.getFullYear()}`;
+            } catch (e) { return dateStr; }
+        }
+
+        function getDaysElapsed(dateStr) {
+            if (!dateStr) return 0;
+            const start = new Date(dateStr.split('T')[0] + 'T00:00:00');
+            const today = new Date(getTodayStr() + 'T00:00:00');
+            return Math.floor((today - start) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatPaxDisplay(res) {
+            const expected = res.paxExpected || res.pax || 2;
+            const confirmed = res.paxConfirmed;
+            if (confirmed !== null && confirmed !== undefined && confirmed !== '' && !isNaN(confirmed)) {
+                const pct = Math.round((confirmed / expected) * 100);
+                let pctText = `(${pct}%)`;
+                let extraClass = 'text-success';
+                if (confirmed > expected) {
+                    extraClass = 'text-warning';
+                    pctText = `<span class="text-warning font-bold" title="Supera PAX previsto">(${pct}%) ⚠️</span>`;
+                }
+                return `<span class="text-xs ${extraClass} font-bold">${confirmed}</span> <span class="text-[11px] text-text-dim">/ ${expected} ${pctText}</span>`;
+            }
+            return `<span class="text-xs text-text font-bold">${expected} PAX prev.</span>`;
+        }
+
+        function updateAlerts() {
+            activeAlerts = generateAlerts();
+            renderSidebarAlertCount();
+        }
+
+        window.refreshData = async function () {
+            const btn = document.getElementById('refresh-alerts-btn');
+            if (btn) { btn.innerText = 'ACTUALIZANDO...'; btn.disabled = true; }
+            try {
+                reservations = await DataService.getAll();
+                syncAppState();
+                if (btn) btn.innerText = 'ACTUALIZADO ✓';
+                showToast('Datos actualizados correctamente', 'success');
+            } catch (err) {
+                console.error("Error refreshing data:", err);
+                if (btn) btn.innerText = 'ERROR ✗';
+                showToast('Error al refrescar datos', 'error');
+            } finally {
+                if (btn) setTimeout(() => { btn.innerText = 'REFRESCAR'; btn.disabled = false; }, 1500);
+            }
+        };
+
+        function showToast(message, type = 'success') {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'fixed bottom-5 right-5 z-[200] flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-success/90 border-success/30 backdrop-blur-md' : 'bg-error/90 border-error/30 backdrop-blur-md';
+            const icon = type === 'success' ? 'check_circle' : 'error';
+            toast.className = `px-4 py-3 rounded-xl border ${bgClass} text-white text-xs font-bold shadow-xl flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 shrink-0 pointer-events-auto`;
+            toast.innerHTML = `<span class="material-symbols-outlined text-base">${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => { toast.remove(); if (container.children.length === 0) container.remove(); }, 300);
+            }, 3000);
+        }
+
+        function generateAlerts() {
+            const alerts = [];
+            const capacityThreshold = 20;
+            const hourlyPax = {};
+            const hourlyFirstRes = {};
+            const seen = new Set();
+
+            reservations.forEach(res => {
+                if (res.status === 'cancelada' || res.status === 'no_show') return;
+
+                if (res.status === 'incompleta' || !res.phone) {
+                    alerts.push({ type: 'incomplete', priority: 'warning', message: `Faltan datos en la reserva de ${res.name || 'Sin Nombre'}.`, icon: 'error_outline', color: 'warning', reservationId: res.id });
+                }
+
+                if (res.specialRequirements && res.specialRequirements.trim()) {
+                    const alertKey = `special-${res.id}`;
+                    if (!alerts.some(a => a.key === alertKey)) {
+                        const dateTimeStr = res.time ? `${formatJustDate(res.date)} a las ${res.time}` : formatJustDate(res.date);
+                        alerts.push({ key: alertKey, type: 'Requisito alimentario especial detectado', priority: 'warning', message: `${res.name} (el ${dateTimeStr}) tiene requisitos alimentarios: ${res.specialRequirements.trim()}`, icon: 'restaurant_menu', color: 'warning', reservationId: res.id });
+                    }
+                }
+
+                // FIX 11: Usar paxExpected en lugar de pax para la alerta de grupo grande
+                const paxForAlert = res.paxExpected || res.pax || 0;
+                if (paxForAlert >= 8) {
+                    alerts.push({ type: 'group', priority: 'info', message: `Grupo grande: ${res.name} (${paxForAlert} pax).`, icon: 'groups', color: 'pending', reservationId: res.id });
+                }
+
+                if (res.name && res.date && res.time) {
+                    const key = `${res.name.toLowerCase().trim()}-${res.date}-${res.time}`;
+                    if (seen.has(key)) alerts.push({ type: 'duplicate', priority: 'critical', message: `Reserva duplicada para ${res.name} (${res.date} ${res.time}).`, icon: 'content_copy', color: 'error', reservationId: res.id });
+                    seen.add(key);
+                }
+
+                if (res.date && res.time) {
+                    const hourKey = `${res.date} ${res.time.split(':')[0]}:00`;
+                    hourlyPax[hourKey] = (hourlyPax[hourKey] || 0) + (res.paxExpected || res.pax || 0);
+                    if (!hourlyFirstRes[hourKey]) hourlyFirstRes[hourKey] = res.id;
+                }
+
+                const eventType = res.eventType || 'normal';
+                if (eventType !== 'normal') {
+                    const eventLabels = { boda:'Boda 👑', preboda:'Preboda 💍', bautizo:'Bautizo 👶', comunion:'Comunión ⛪', comida_empresa:'Comida de empresa 💼', cena_empresa:'Cena de empresa 🍽️', aniversario:'Aniversario 🥂', cumpleanos:'Cumpleaños 🎂', turistico:'Grupo turístico 🚌', despedida:'Despedida 🎉', familiar:'Celebración familiar 👨‍👩‍👧‍👦', privado:'Evento privado 🔒', otro:'Otro ✨' };
+                    alerts.push({ type: 'evento', priority: 'critical', message: `Evento especial: ${eventLabels[eventType] || eventType} para ${res.name} (${res.date} ${res.time}, ${res.paxExpected || res.pax} pax).`, icon: 'star', color: 'error', reservationId: res.id });
+
+                    const lastReviewed = res.lastReviewedAt || res.date || getTodayStr();
+                    const daysSinceReview = getDaysElapsed(lastReviewed);
+                    if (daysSinceReview > 15) alerts.push({ type: 'revision_evento', priority: 'critical', message: `Revisión urgente: Evento de ${res.name} sin revisar desde hace ${daysSinceReview} días.`, icon: 'update', color: 'error', reservationId: res.id });
+
+                    if (res.confirmationDeadline && res.eventStatus !== 'confirmado' && res.eventStatus !== 'celebrado' && res.eventStatus !== 'cancelado' && res.eventStatus !== 'cancelada') {
+                        const daysLeft = -getDaysElapsed(res.confirmationDeadline);
+                        if (daysLeft <= 0) alerts.push({ type: 'limite_confirmacion', priority: 'critical', message: `Plazo vencido: Fecha límite superada para el evento de ${res.name} (${formatJustDate(res.confirmationDeadline)}).`, icon: 'notification_important', color: 'error', reservationId: res.id });
+                        else if (daysLeft <= 3) alerts.push({ type: 'limite_confirmacion_cercano', priority: 'warning', message: `Próximo vencimiento: Quedan ${daysLeft} día(s) para confirmar el evento de ${res.name}.`, icon: 'alarm', color: 'warning', reservationId: res.id });
+                    }
+                }
+            });
+
+            // Table conflict detection
+            const tableGroups = {};
+            reservations.forEach(res => {
+                if (res.status === 'cancelada' || res.status === 'no_show') return;
+                const tNum = res.tableNumber;
+                if (tNum && tNum !== 'Sin asignar' && tNum !== '') {
+                    const cleanTNum = String(tNum).replace(/^Mesa\s+/i, '').trim();
+                    if (cleanTNum) {
+                        const key = `${res.date}_${res.time}_${cleanTNum}`;
+                        if (!tableGroups[key]) tableGroups[key] = [];
+                        tableGroups[key].push(res);
+                    }
+                }
+            });
+            for (const [key, resList] of Object.entries(tableGroups)) {
+                if (resList.length > 1) {
+                    const firstRes = resList[0];
+                    const tNum = key.split('_')[2];
+                    const names = resList.map(r => r.name || 'Sin Nombre');
+                    const last = names.pop();
+                    const namesStr = names.length > 0 ? `${names.join(', ')} y ${last}` : last;
+                    alerts.push({ key: `table-conflict-${key}`, type: 'Conflicto de mesa', priority: 'critical', message: `Conflicto de mesa: Mesa ${tNum} asignada a ${namesStr} el ${formatJustDate(firstRes.date)} a las ${firstRes.time}.`, icon: 'table_restaurant', color: 'error', reservationId: firstRes.id });
+                }
+            }
+
+            function isValidTime(timeStr) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr || ''); }
+            const tableReservations = {};
+            reservations.forEach(res => {
+                if (res.status === 'cancelada' || res.status === 'no_show') return;
+                const tNum = res.tableNumber;
+                if (tNum && tNum !== 'Sin asignar' && tNum !== '') {
+                    const cleanTNum = String(tNum).replace(/^Mesa\s+/i, '').trim();
+                    if (cleanTNum && isValidTime(res.time)) {
+                        const key = `${res.date}_${cleanTNum}`;
+                        if (!tableReservations[key]) tableReservations[key] = [];
+                        tableReservations[key].push(res);
+                    }
+                }
+            });
+            const timeToMinutes = (timeStr) => { if (!timeStr) return 0; const [h, m] = timeStr.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+            for (const [key, resList] of Object.entries(tableReservations)) {
+                resList.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+                const cleanTNum = key.split('_')[1];
+                for (let i = 0; i < resList.length; i++) {
+                    for (let j = i + 1; j < resList.length; j++) {
+                        const diff = timeToMinutes(resList[j].time) - timeToMinutes(resList[i].time);
+                        if (diff > 0 && diff < 120) {
+                            alerts.push({ key: `table-overlap-${resList[i].id}-${resList[j].id}`, type: 'Solapamiento de mesa', priority: 'critical', message: `Solapamiento: Mesa ${cleanTNum} tiene reservas cercanas para ${resList[i].name || 'Sin Nombre'} y ${resList[j].name || 'Sin Nombre'} entre las ${resList[i].time} y las ${resList[j].time}.`, icon: 'table_restaurant', color: 'error', reservationId: resList[i].id });
+                        }
+                    }
+                }
+            }
+
+            for (const [time, total] of Object.entries(hourlyPax)) {
+                if (total > capacityThreshold) alerts.push({ type: 'capacity', priority: 'critical', message: `Exceso de capacidad el ${time.split(' ')[0]} a las ${time.split(' ')[1]} (${total} comensales).`, icon: 'warning', color: 'error', reservationId: hourlyFirstRes[time] || null });
+            }
+
+            return alerts;
+        }
+
+        function renderSidebarAlertCount() {
+            const badge = document.getElementById('sidebar-alert-count');
+            const alertCount = activeAlerts.filter(a => a.priority === 'critical' || a.priority === 'warning').length;
+            const conflictCount = currentConflicts.duplicates.size + currentConflicts.overcapacity.size + currentConflicts.congestion.size;
+            const total = alertCount + conflictCount;
+            if (total > 0) { badge.innerText = total; badge.classList.remove('hidden'); }
+            else badge.classList.add('hidden');
+        }
+
+        function detectConflicts() {
+            currentConflicts.duplicates.clear();
+            currentConflicts.overcapacity.clear();
+            currentConflicts.congestion.clear();
+            const todayStr = getTodayStr();
+            const activeRes = reservations.filter(res => res.status !== 'cancelada' && res.status !== 'no_show' && res.status !== 'rechazada' && res.date >= todayStr);
+
+            const seenKeys = new Map();
+            activeRes.forEach(res => {
+                const phoneKey = res.phone ? res.phone.replace(/[\s\-]/g, '').trim() : '';
+                const nameKey = res.name ? res.name.toLowerCase().trim() : '';
+                if (res.date && res.time) {
+                    const baseKey = `${res.date}_${res.time}`;
+                    const keysToCheck = [];
+                    if (phoneKey) keysToCheck.push(`${baseKey}_phone_${phoneKey}`);
+                    if (nameKey) keysToCheck.push(`${baseKey}_name_${nameKey}`);
+                    keysToCheck.forEach(key => {
+                        if (!seenKeys.has(key)) seenKeys.set(key, []);
+                        seenKeys.get(key).push(res);
+                    });
+                }
+            });
+            for (const [, list] of seenKeys.entries()) {
+                if (list.length > 1) list.forEach(res => currentConflicts.duplicates.set(res.id, { id: res.id, name: res.name, date: res.date, time: res.time, priority: 'critical', message: `Reserva duplicada el ${res.date} a las ${res.time} (${res.name}).` }));
+            }
+
+            const hourlyStats = {};
+            activeRes.forEach(res => {
+                if (res.date && res.time) {
+                    const hour = res.time.split(':')[0];
+                    const slotKey = `${res.date} ${hour}:00`;
+                    if (!hourlyStats[slotKey]) hourlyStats[slotKey] = { pax: 0, count: 0, reservations: [] };
+                    hourlyStats[slotKey].pax += res.paxExpected || res.pax || 0;
+                    hourlyStats[slotKey].count += 1;
+                    hourlyStats[slotKey].reservations.push(res);
+                }
+            });
+            for (const [slotKey, stats] of Object.entries(hourlyStats)) {
+                if (stats.pax > appConfig.maxPaxPerHour) currentConflicts.overcapacity.set(slotKey, { slot: slotKey, pax: stats.pax, max: appConfig.maxPaxPerHour, priority: 'warning', message: `Exceso de capacidad el ${slotKey.split(' ')[0]} a las ${slotKey.split(' ')[1]} (${stats.pax}/${appConfig.maxPaxPerHour} comensales).`, reservations: stats.reservations.map(r => r.id) });
+                if (stats.count > appConfig.maxReservationsPerHour) currentConflicts.congestion.set(slotKey, { slot: slotKey, count: stats.count, max: appConfig.maxReservationsPerHour, priority: 'info', message: `Congestión el ${slotKey.split(' ')[0]} a las ${slotKey.split(' ')[1]} (${stats.count}/${appConfig.maxReservationsPerHour} simultáneas).`, reservations: stats.reservations.map(r => r.id) });
+            }
+        }
+
+        function getUnifiedAlerts() {
+            const list = [];
+            activeAlerts.forEach(a => list.push({ type: 'system', category: a.type, priority: a.priority, message: a.message, icon: a.icon, color: a.color, reservationId: a.reservationId }));
+            currentConflicts.duplicates.forEach(d => list.push({ type: 'conflict', category: 'duplicada', priority: 'critical', message: d.message, icon: 'content_copy', color: 'error', reservationId: d.id }));
+            currentConflicts.overcapacity.forEach(o => list.push({ type: 'conflict', category: 'sobrecapacidad', priority: 'warning', message: o.message, icon: 'warning', color: 'warning', reservationId: o.reservations && o.reservations.length > 0 ? o.reservations[0] : null }));
+            currentConflicts.congestion.forEach(c => list.push({ type: 'conflict', category: 'congestión', priority: 'info', message: c.message, icon: 'schedule', color: 'pending', reservationId: c.reservations && c.reservations.length > 0 ? c.reservations[0] : null }));
+            return list;
+        }
+
+        function getReservationRiskBadges(res) {
+            let badges = '';
+            if (currentConflicts.duplicates.has(res.id)) badges += `<span class="ml-2 px-2 py-0.5 rounded bg-error/20 text-error border border-error/30 text-[9px] font-bold uppercase tracking-wide">Duplicada</span>`;
+            if (res.date && res.time) {
+                const confirmed = parseInt(res.paxConfirmed);
+                const expected = parseInt(res.paxExpected || res.pax || 2);
+                if (!isNaN(confirmed) && !isNaN(expected) && confirmed > expected) badges += `<span class="ml-2 px-2 py-0.5 rounded bg-warning/20 text-warning border border-warning/30 text-[9px] font-bold uppercase tracking-wide">Sobrecapacidad</span>`;
+                const slotKey = `${res.date} ${res.time.split(':')[0]}:00`;
+                const congest = currentConflicts.congestion.get(slotKey);
+                if (congest && congest.reservations.includes(res.id)) badges += `<span class="ml-2 px-2 py-0.5 rounded bg-pending/20 text-pending border border-pending/30 text-[9px] font-bold uppercase tracking-wide">Congestión</span>`;
+            }
+            return badges;
+        }
+
+        function getReservationPriorityBadge(res) {
+            const priority = res.priority || 'normal';
+            if (priority === 'critica') return `<span class="ml-2 px-2 py-0.5 rounded bg-error/20 text-error border border-error/30 text-[9px] font-black uppercase tracking-wide">Prio: CRÍTICA</span>`;
+            if (priority === 'alta') return `<span class="ml-2 px-2 py-0.5 rounded bg-warning/20 text-warning border border-warning/30 text-[9px] font-bold uppercase tracking-wide">Prio: ALTA</span>`;
+            if (priority === 'baja') return `<span class="ml-2 px-2 py-0.5 rounded bg-white/5 text-text-dim border border-outline text-[9px] font-medium uppercase tracking-wide">Prio: BAJA</span>`;
+            return '';
+        }
+
+        function getReservationTypeBadge(res) {
+            const type = res.type || 'normal';
+            const labels = { normal:'Normal', desayuno:'Desayuno 🥐', comida:'Comida 🍽️', cena:'Cena 🌙', merienda:'Merienda ☕', privado:'Privado 🔒' };
+            const label = labels[type] || 'Normal';
+            if (type === 'privado') return `<span class="ml-2 px-2 py-0.5 rounded bg-primary/20 text-primary border border-primary/30 text-[9px] font-black uppercase tracking-wide">Reserva: ${label}</span>`;
+            return `<span class="ml-2 px-2 py-0.5 rounded bg-white/5 text-text-dim border border-outline text-[9px] font-medium uppercase tracking-wide">${label}</span>`;
+        }
+
+        function getEventBadgeStyle(eventType) {
+            const styles = { normal:'bg-neutral-500/10 text-neutral-400 border-neutral-500/20', cumpleanos:'bg-blue-500/10 text-blue-400 border-blue-500/20', aniversario:'bg-sky-500/10 text-sky-400 border-sky-500/20', boda:'bg-red-500/10 text-red-400 border-red-500/20', preboda:'bg-rose-500/10 text-rose-400 border-rose-500/20', bautizo:'bg-purple-500/10 text-purple-400 border-purple-500/20', comunion:'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/20', comida_empresa:'bg-orange-500/10 text-orange-400 border-orange-500/20', cena_empresa:'bg-amber-600/10 text-amber-500 border-amber-600/20', turistico:'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', familiar:'bg-teal-500/10 text-teal-400 border-teal-500/20', despedida:'bg-yellow-500/10 text-yellow-400 border-yellow-500/20', privado:'bg-zinc-800 text-zinc-300 border-zinc-700', otro:'bg-neutral-700/20 text-neutral-300 border-neutral-700/30' };
+            return styles[eventType] || styles.normal;
+        }
+
+        function getReservationEventBadge(res) {
+            const eventType = res.eventType || 'normal';
+            const labels = { normal:'Normal', cumpleanos:'Cumpleaños 🎂', aniversario:'Aniversario 🥂', boda:'Boda 👑', preboda:'Preboda 💍', bautizo:'Bautizo 👶', comunion:'Comunión ⛪', comida_empresa:'Comida de empresa 💼', cena_empresa:'Cena de empresa 🍽️', turistico:'Grupo turístico 🚌', despedida:'Despedida 🎉', familiar:'Celebración familiar 👨‍👩‍👧‍👦', privado:'Evento privado 🔒', otro:'Otro ✨' };
+            const label = labels[eventType] || 'Normal';
+            const badgeClass = getEventBadgeStyle(eventType);
+            if (eventType !== 'normal') return `<span class="px-2 py-0.5 rounded border ${badgeClass} text-[9px] font-black uppercase tracking-wide inline-flex items-center gap-1">✨ ${label}</span>`;
+            return `<span class="px-2 py-0.5 rounded border ${badgeClass} text-[9px] font-medium uppercase tracking-wide inline-block">${label}</span>`;
+        }
+
+        function getReservationEventColumnHTML(res) {
+            const eventType = res.eventType || 'normal';
+            const isSpecial = eventType !== 'normal';
+            let html = `<div class="space-y-2"><div>${getReservationEventBadge(res)}</div>`;
+            if (isSpecial) {
+                const evStatusLabels = { consulta:'Consulta', presupuesto_enviado:'Pto. Enviado', confirmado:'Conf. Operativo', celebrado:'Celebrado', cancelada:'Cancelado', cancelado:'Cancelado' };
+                const evStatusLabel = evStatusLabels[res.eventStatus] || 'Consulta';
+                let evStatusColor = 'bg-neutral-500/10 text-neutral-400 border-neutral-500/20';
+                if (res.eventStatus === 'confirmado') evStatusColor = 'bg-success/10 text-success border-success/20';
+                else if (res.eventStatus === 'presupuesto_enviado') evStatusColor = 'bg-warning/10 text-warning border-warning/20';
+                else if (res.eventStatus === 'celebrado') evStatusColor = 'bg-primary/10 text-primary border-primary/20';
+                else if (res.eventStatus === 'cancelado') evStatusColor = 'bg-error/10 text-error border-error/20';
+                html += `<div class="flex flex-wrap gap-2 mt-1"><span class="px-2 py-0.5 rounded border text-[9px] font-black uppercase ${evStatusColor}">${evStatusLabel}</span>`;
+                if (res.paymentStatus === 'pagado_completo') html += `<span class="px-2 py-0.5 rounded bg-success/20 text-success border border-success/30 text-[9px] font-black uppercase tracking-wide">PAGADO COMPLETO</span>`;
+                else if (res.depositReceived || res.paymentStatus === 'senal_recibida') { const amountStr = res.depositAmount ? ` (${res.depositAmount}€)` : ''; html += `<span class="px-2 py-0.5 rounded bg-success/20 text-success border border-success/30 text-[9px] font-black uppercase tracking-wide">SEÑAL RECIBIDA${amountStr}</span>`; }
+                else html += `<span class="px-2 py-0.5 rounded bg-warning/20 text-warning border border-warning/30 text-[9px] font-black uppercase tracking-wide">⚠️ PENDIENTE PAGO</span>`;
+                html += `</div>`;
+                const budgetStr = res.totalBudget ? `${res.totalBudget}€` : '-';
+                const mgrCategoryLabels = { direccion:'Dirección', sala:'Sala', cocina:'Cocina', comercial:'Comercial/Eventos', otro:'Otro' };
+                const mgrCat = mgrCategoryLabels[res.eventManagerCategory] || '';
+                const mgrName = res.eventManagerName || '';
+                let mgrStr = 'Sin asignar';
+                if (mgrCat && mgrName) mgrStr = `${mgrName} (${mgrCat})`; else if (mgrCat) mgrStr = mgrCat; else if (mgrName) mgrStr = mgrName;
+                const menuStatusLabels = { pendiente:'Pendiente', negociacion:'En negociación', confirmado:'Confirmado' };
+                const menuStr = `${res.menuAgreed || 'No definido'} (${menuStatusLabels[res.menuStatus] || 'Pendiente'})`;
+                const lastRevDate = res.lastReviewedAt || res.date || getTodayStr();
+                const daysElapsed = getDaysElapsed(lastRevDate);
+                let revAlertStr = ''; let revClass = 'text-text-dim';
+                if (daysElapsed > 15) { revAlertStr = ' ⚠️'; revClass = 'text-error font-bold'; }
+                const elapsedStr = daysElapsed === 0 ? 'hoy' : (daysElapsed === 1 ? 'ayer' : `hace ${daysElapsed} días`);
+                let deadlineHtml = '';
+                if (res.confirmationDeadline) {
+                    const daysLeft = -getDaysElapsed(res.confirmationDeadline);
+                    let deadlineClass = 'text-text-dim'; let deadlineIcon = '';
+                    if (res.eventStatus !== 'confirmado' && res.eventStatus !== 'celebrado' && res.eventStatus !== 'cancelado' && res.eventStatus !== 'cancelada') {
+                        if (daysLeft <= 0) { deadlineClass = 'text-error font-bold'; deadlineIcon = ' 🚨 Plazo vencido'; }
+                        else if (daysLeft <= 3) { deadlineClass = 'text-warning font-bold'; deadlineIcon = ` ⏳ Faltan ${daysLeft}d`; }
+                    }
+                    deadlineHtml = `<div class="flex items-center gap-1.5"><span class="text-text">⏰ Límite Conf:</span> <span class="${deadlineClass}">${formatJustDate(res.confirmationDeadline)}${deadlineIcon}</span></div>`;
+                }
+                let notesHtml = res.notes && res.notes.trim() ? `<div class="flex items-start gap-1.5 border-t border-outline/20 pt-1.5 mt-1.5 text-text-dim/80"><span class="text-text">📝 Notas:</span> <span class="break-words max-w-[180px]">${res.notes}</span></div>` : '';
+                html += `<details class="group mt-2 event-details-block"><summary class="text-[11px] text-primary hover:text-primary-hover font-bold cursor-pointer select-none list-none flex items-center gap-1 outline-none"><span>Detalles</span><span class="material-symbols-outlined text-[14px] transition-transform group-open:rotate-180">expand_more</span></summary><div class="bg-white/5 p-2.5 rounded-xl mt-1 space-y-1 text-[11px] text-text-dim border border-outline/30 event-details-content"><div class="flex items-center gap-1.5"><span class="text-text">👥 PAX:</span> <span>${formatPaxDisplay(res)}</span></div><div class="flex items-center gap-1.5"><span class="text-text">💵 Pto. Total:</span> <span class="font-bold text-text">${budgetStr}</span></div><div class="flex items-center gap-1.5"><span class="text-text">👤 Resp:</span> <span>${mgrStr}</span></div><div class="flex items-center gap-1.5"><span class="text-text">🍴 Menú:</span> <span>${menuStr}</span></div><div class="flex items-center gap-1.5"><span class="text-text">📅 Rev:</span> <span class="${revClass}">${formatJustDate(lastRevDate)} (${elapsedStr}${revAlertStr})</span></div><div class="flex items-center gap-1.5"><span class="text-text">🪑 Mesa:</span> <span class="font-bold text-text">${res.tableNumber && res.tableNumber !== '' ? `Mesa ${res.tableNumber}` : 'Sin asignar'}</span></div>${deadlineHtml}${notesHtml}</div></details>`;
+            } else if (res.notes && res.notes.trim()) {
+                html += `<details class="group mt-2 event-details-block"><summary class="text-[11px] text-primary hover:text-primary-hover font-bold cursor-pointer select-none list-none flex items-center gap-1 outline-none"><span>Detalles</span><span class="material-symbols-outlined text-[14px] transition-transform group-open:rotate-180">expand_more</span></summary><div class="bg-white/5 p-2.5 rounded-xl mt-1 text-[11px] text-text-dim border border-outline/30 event-details-content"><div class="flex items-start gap-1.5"><span class="text-text">📝 Notas:</span> <span class="break-words max-w-[180px]">${res.notes}</span></div></div></details>`;
+            }
+            html += `</div>`;
+            return html;
+        }
+
+        function renderConflictBanner() {
+            const banner = document.getElementById('conflict-banner');
+            const bannerText = document.getElementById('conflict-banner-text');
+            if (!banner || !bannerText) return;
+            const totalConflicts = currentConflicts.duplicates.size + currentConflicts.overcapacity.size + currentConflicts.congestion.size;
+            if (totalConflicts > 0) { bannerText.innerText = `Se han detectado ${totalConflicts} conflicto(s) que requieren atención inmediata.`; banner.classList.remove('hidden'); }
+            else banner.classList.add('hidden');
+        }
+
+        function renderCurrentView() {
+            if (currentView === 'dashboard') { renderDashboardTable(); renderDashboardAlerts(); }
+            else if (currentView === 'reservations') renderFullTable();
+            else if (currentView === 'alerts') renderAlerts();
+        }
+
+        function getStatusBadge(status) {
+            const styles = { confirmada:'bg-success/10 text-success border-success/20', pendiente:'bg-warning/10 text-warning border-warning/20', pendiente_validacion:'bg-indigo-500/10 text-indigo-400 border-indigo-500/20', incompleta:'bg-primary/10 text-primary border-primary/20', cancelada:'bg-error/10 text-error border-error/20', no_show:'bg-pending/10 text-pending border-pending/20' };
+            // FIX 12: labels sin claves duplicadas
+            const labels = { pendiente:'Pendiente', pendiente_validacion:'Pte. Validación', confirmada:'Confirmada', incompleta:'Incompleta', cancelada:'Cancelada', no_show:'No show' };
+            const label = labels[status] || status;
+            return `<span class="px-3 py-1 rounded-full text-[10px] font-black uppercase border ${styles[status] || styles.incompleta}">${label}</span>`;
+        }
+
+        window.updateReservationStatus = async function (id, newStatus) {
+            try { await DataService.update(id, { status: newStatus }); syncAppState(); }
+            catch (e) { console.error("Error updating status:", e); alert("Error al actualizar el estado"); }
+        };
+
+        function getStatusSelect(res) {
+            const status = res.status;
+            const styles = { confirmada:'bg-success/10 text-success border-success/20 focus:ring-success/50', pendiente:'bg-warning/10 text-warning border-warning/20 focus:ring-warning/50', pendiente_validacion:'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 focus:ring-indigo-500/50', incompleta:'bg-primary/10 text-primary border-primary/20 focus:ring-primary/50', cancelada:'bg-error/10 text-error border-error/20 focus:ring-error/50', no_show:'bg-pending/10 text-pending border-pending/20 focus:ring-pending/50' };
+            const currentStyle = styles[status] || styles.incompleta;
+            return `<select onchange="window.updateReservationStatus('${res.id}', this.value)" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ${currentStyle} bg-surface cursor-pointer focus:outline-none focus:ring-1 pr-6 text-center transition-all"><option value="pendiente_validacion" ${status === 'pendiente_validacion' ? 'selected' : ''} class="bg-surface text-indigo-400 font-bold">Pte. Validación</option><option value="pendiente" ${status === 'pendiente' ? 'selected' : ''} class="bg-surface text-warning font-bold">Pendiente</option><option value="confirmada" ${status === 'confirmada' ? 'selected' : ''} class="bg-surface text-success font-bold">Confirmada</option><option value="incompleta" ${status === 'incompleta' ? 'selected' : ''} class="bg-surface text-primary font-bold">Incompleta</option><option value="cancelada" ${status === 'cancelada' ? 'selected' : ''} class="bg-surface text-error font-bold">Cancelada</option><option value="no_show" ${status === 'no_show' ? 'selected' : ''} class="bg-surface text-pending font-bold">No show</option></select>`;
+        }
+
+        // FIX 13: getFilteredData protegida contra name/phone nulos
+        function getFilteredData() {
+            return reservations.filter(res => {
+                const query = searchQuery ? searchQuery.toLowerCase() : '';
+                const nameStr = (res.name || '').toLowerCase();
+                const phoneStr = res.phone || '';
+                const matchesSearch = !query || nameStr.includes(query) || phoneStr.includes(query);
+                let matchesFilter = false;
+                if (currentFilter === 'all') matchesFilter = true;
+                else if (currentFilter === 'hoy') matchesFilter = res.date === getTodayStr();
+                else if (currentFilter === 'large') matchesFilter = (res.paxExpected || res.pax || 0) >= 8;
+                else if (currentFilter === 'sobrecapacidad') { const confirmed = parseInt(res.paxConfirmed); const expected = parseInt(res.paxExpected || res.pax || 0); matchesFilter = !isNaN(confirmed) && confirmed > expected; }
+                else if (currentFilter === 'eventos_especiales') matchesFilter = !!(res.eventType && res.eventType !== 'normal' && res.eventType !== '');
+                else if (currentFilter.startsWith('event_')) matchesFilter = (res.eventType || 'normal') === currentFilter.replace('event_', '');
+                else if (currentFilter === 'pendiente') matchesFilter = res.status === 'pendiente' || res.status === 'pendiente_validacion';
+                else matchesFilter = res.status === currentFilter;
+                return matchesSearch && matchesFilter;
+            });
+        }
+
+        window.toggleFilterMenu = function (event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('filter-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        };
+
+        document.addEventListener('click', () => {
+            const dropdown = document.getElementById('filter-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        });
+
+        window.setReservationFilter = function (filterValue, label) {
+            currentFilter = filterValue;
+            const labelEl = document.getElementById('active-filter-label');
+            if (labelEl) labelEl.innerText = label;
+            document.querySelectorAll('.filter-check').forEach(el => el.classList.add('hidden'));
+            const activeCheck = document.getElementById(`check-${filterValue}`);
+            if (activeCheck) activeCheck.classList.remove('hidden');
+            renderCurrentView();
+        };
+
+        window.exportVisibleReservations = function () {
+            const visibleData = getFilteredData();
+            // FIX 14: statusLabels con pendiente_validacion incluida
+            const statusLabels = { pendiente:'Pendiente', pendiente_validacion:'Pte. Validación (Cliente)', confirmada:'Confirmada', incompleta:'Incompleta', cancelada:'Cancelada', no_show:'No show' };
+            const headers = ['Referencia','Cliente','Teléfono','Fecha Evento','Hora','PAX Previstos','PAX Confirmados','PAX Calculado','Tipo Reserva','Tipo Evento','Prioridad','Ubicación','Mesa asignada','Requisitos Especiales','Fecha Límite Confirmación','Estado Evento','Presupuesto Total','Menú Acordado','Estado Menú','Responsable Categoría','Responsable Nombre','Señal Recibida','Importe Señal','Fecha Señal','Estado Económico','Fecha Última Revisión','Fecha Creación','Notas','Estado'];
+            const rows = visibleData.map(r => [r.id,`"${(r.name||'').replace(/"/g,'""')}"`,`"${r.phone||''}"`,r.date,r.time,r.paxExpected||r.pax||2,r.paxConfirmed!==null&&r.paxConfirmed!==undefined?r.paxConfirmed:'',r.pax||'',`"${r.type||'normal'}"`,`"${r.eventType||'normal'}"`,`"${r.priority||'normal'}"`,`"${r.location||'pendiente'}"`,`"${r.tableNumber&&r.tableNumber!==''?'Mesa '+r.tableNumber:'Sin asignar'}"`,`"${(r.specialRequirements||'').replace(/"/g,'""')}"`,r.confirmationDeadline||'',`"${r.eventStatus||'consulta'}"`,r.totalBudget||0,`"${(r.menuAgreed||'').replace(/"/g,'""')}"`,`"${r.menuStatus||'pendiente'}"`,`"${r.eventManagerCategory||''}"`,`"${(r.eventManagerName||'').replace(/"/g,'""')}"`,r.depositReceived?'Sí':'No',r.depositAmount||0,r.depositDate||'',`"${r.paymentStatus||'pendiente'}"`,r.lastReviewedAt||'',r.createdAt||r.timestamp||'',`"${(r.notes||'').replace(/"/g,'""')}"`,`"${statusLabels[r.status]||r.status}"`]);
+            const csvContent = "\uFEFF" + [headers.join(';'), ...rows.map(row => row.join(';'))].join('\r\n');
+            ExportService._download(csvContent, 'reservas_restoflow.csv', 'text/csv;charset=utf-8');
+        };
+
+        function renderDashboardTable() {
+            const body = document.getElementById('table-body-dashboard');
+            if (!body) return;
+            const data = getFilteredData().slice(0, 3);
+            const locationLabels = { salon:'Salón principal', terraza:'Terraza', jardin:'Jardín', planta_superior:'Planta superior', privado:'Privado', pendiente:'Pendiente asignar' };
+            body.innerHTML = data.map(res => {
+                const locText = locationLabels[res.location] || 'Pendiente asignar';
+                const locLabel = res.location && res.location !== 'pendiente' ? `📍 ${locText}` : '';
+                const tableHtml = res.tableNumber && res.tableNumber !== '' ? `<span class="inline-flex items-center gap-0.5 bg-surface-light px-1.5 py-0.5 rounded text-[10px] text-primary border border-outline font-bold">🪑 Mesa ${res.tableNumber}</span>` : '';
+                const locHtml = (locLabel || tableHtml) ? `<div class="text-[10px] text-text-dim mt-1 flex items-center gap-1.5 flex-wrap">${locLabel ? `<span>${locLabel}</span>` : ''}${tableHtml}</div>` : '';
+                const eventType = res.eventType || 'normal';
+                const isSpecial = eventType !== 'normal';
+                let econHtml = '';
+                if (isSpecial) {
+                    if (res.paymentStatus === 'pagado_completo') econHtml = `<span class="ml-2 px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30 text-[9px] font-bold uppercase">Pagado</span>`;
+                    else if (res.depositReceived || res.paymentStatus === 'senal_recibida') econHtml = `<span class="ml-2 px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30 text-[9px] font-bold uppercase">Señal</span>`;
+                    else econHtml = `<span class="ml-2 px-1.5 py-0.5 rounded bg-warning/20 text-warning border border-warning/30 text-[9px] font-bold uppercase">Pendiente</span>`;
+                }
+                return `<tr class="hover:bg-white/5 transition-colors group cursor-pointer" onclick="window.editReservation('${res.id}')">
+                    <td class="px-8 py-5"><div class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm">${res.name || 'Sin nombre'}</span>${getReservationRiskBadges(res)}${getReservationPriorityBadge(res)}${getReservationTypeBadge(res)}${isSpecial ? getReservationEventBadge(res) : ''}${econHtml}</div>${locHtml}</td>
                     <td class="px-8 py-5 text-sm font-medium text-text-dim">${res.date === getTodayStr() ? 'Hoy' : res.date}, ${res.time}</td>
                     <td class="px-8 py-5"><span class="bg-surface-light px-2 py-1 rounded-lg border border-outline inline-block">${formatPaxDisplay(res)}</span></td>
-                    <td class="px-8 py-5">${getStatusSelect(res)}</td>
-                    <td class="px-8 py-5">
-                        <div class="flex items-center gap-3">
-                            ${getStatusSelect(res)}
-                            ${res.phone ? `
-                            <button onclick="window.openWhatsApp('${res.id}', event)" class="text-[#25D366] hover:text-green-400 transition-colors p-1.5 hover:bg-green-500/10 rounded-lg flex items-center justify-center shrink-0" title="Contactar por WhatsApp">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.446L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436.002 9.858-4.417 9.86-9.86.002-2.638-1.024-5.117-2.884-6.979C16.572 1.904 14.09 .88 11.453.88 6.012.88 1.59 5.299 1.588 10.74c-.001 1.64.5 3.254 1.45 4.855l-.952 3.478 3.56-.934zM17.91 14.8c-.273-.137-1.62-.8-1.87-.892-.252-.093-.437-.137-.62.137-.183.275-.707.892-.867 1.077-.16.183-.32.206-.593.07-2.64-1.323-4.48-3.033-5.22-4.305-.197-.336-.02-.518.148-.686.15-.15.33-.39.497-.584.166-.195.22-.324.33-.54.112-.218.056-.41-.027-.584-.083-.173-.62-1.5-.85-2.05-.224-.54-.452-.466-.62-.474-.167-.008-.36-.01-.554-.01-.194 0-.51.073-.777.365-.268.293-1.024 1.002-1.024 2.445 0 1.443 1.049 2.836 1.195 3.03.145.196 2.067 3.16 5.006 4.43.7.302 1.246.482 1.67.618.703.224 1.344.193 1.85.117.564-.085 1.62-.663 1.85-1.302.23-.64.23-1.186.162-1.302-.07-.116-.27-.206-.54-.342z"/>
-                                </svg>
-                            </button>
-                            ` : ''}
-                        </div>
-                    </td>
+                    <td class="px-8 py-5"><div class="flex items-center gap-3">${getStatusSelect(res)}${res.phone ? `<button onclick="window.openWhatsApp('${res.id}', event)" class="text-[#25D366] hover:text-green-400 transition-colors p-1.5 hover:bg-green-500/10 rounded-lg flex items-center justify-center shrink-0" title="Contactar por WhatsApp"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.446L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436.002 9.858-4.417 9.86-9.86.002-2.638-1.024-5.117-2.884-6.979C16.572 1.904 14.09 .88 11.453.88 6.012.88 1.59 5.299 1.588 10.74c-.001 1.64.5 3.254 1.45 4.855l-.952 3.478 3.56-.934zM17.91 14.8c-.273-.137-1.62-.8-1.87-.892-.252-.093-.437-.137-.62.137-.183.275-.707.892-.867 1.077-.16.183-.32.206-.593.07-2.64-1.323-4.48-3.033-5.22-4.305-.197-.336-.02-.518.148-.686.15-.15.33-.39.497-.584.166-.195.22-.324.33-.54.112-.218.056-.41-.027-.584-.083-.173-.62-1.5-.85-2.05-.224-.54-.452-.466-.62-.474-.167-.008-.36-.01-.554-.01-.194 0-.51.073-.777.365-.268.293-1.024 1.002-1.024 2.445 0 1.443 1.049 2.836 1.195 3.03.145.196 2.067 3.16 5.006 4.43.7.302 1.246.482 1.67.618.703.224 1.344.193 1.85.117.564-.085 1.62-.663 1.85-1.302.23-.64.23-1.186.162-1.302-.07-.116-.27-.206-.54-.342z"/></svg></button>` : ''}</div></td>
                 </tr>`;
             }).join('');
         }
+
+        function renderFullTable() {
+            const body = document.getElementById('table-body-full');
+            if (!body) return;
+            const data = getFilteredData();
+            const locationLabels = { salon:'Salón principal', terraza:'Terraza', jardin:'Jardín', planta_superior:'Planta superior', privado:'Privado', pendiente:'Pendiente asignar' };
+            body.innerHTML = data.map(res => {
+                const locText = locationLabels[res.location] || 'Pendiente asignar';
+                let reqText = '';
+                if (res.specialRequirements && res.specialRequirements.trim()) reqText = `<div class="text-[10px] text-warning/80 mt-1 max-w-[200px] truncate" title="${res.specialRequirements.replace(/"/g,'&quot;')}">⚠️ Req: ${res.specialRequirements}</div>`;
+                const whatsappBtn = res.phone ? `<button onclick="window.openWhatsApp('${res.id}', event)" class="text-[#25D366] hover:text-green-400 transition-colors p-2 hover:bg-green-500/10 rounded-lg flex items-center justify-center shrink-0" title="Contactar por WhatsApp"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.446L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436.002 9.858-4.417 9.86-9.86.002-2.638-1.024-5.117-2.884-6.979C16.572 1.904 14.09 .88 11.453.88 6.012.88 1.59 5.299 1.588 10.74c-.001 1.64.5 3.254 1.45 4.855l-.952 3.478 3.56-.934zM17.91 14.8c-.273-.137-1.62-.8-1.87-.892-.252-.093-.437-.137-.62.137-.183.275-.707.892-.867 1.077-.16.183-.32.206-.593.07-2.64-1.323-4.48-3.033-5.22-4.305-.197-.336-.02-.518.148-.686.15-.15.33-.39.497-.584.166-.195.22-.324.33-.54.112-.218.056-.41-.027-.584-.083-.173-.62-1.5-.85-2.05-.224-.54-.452-.466-.62-.474-.167-.008-.36-.01-.554-.01-.194 0-.51.073-.777.365-.268.293-1.024 1.002-1.024 2.445 0 1.443 1.049 2.836 1.195 3.03.145.196 2.067 3.16 5.006 4.43.7.302 1.246.482 1.67.618.703.224 1.344.193 1.85.117.564-.085 1.62-.663 1.85-1.302.23-.64.23-1.186.162-1.302-.07-.116-.27-.206-.54-.342z"/></svg></button>` : '';
+                return `<tr class="hover:bg-white/5 transition-colors group">
+                    <td class="px-8 py-5 font-mono text-[11px] text-primary">${res.id}</td>
+                    <td class="px-8 py-5"><div class="flex items-center gap-2 flex-wrap"><p class="font-bold text-sm">${res.name || 'Sin nombre'}</p>${getReservationRiskBadges(res)}${getReservationPriorityBadge(res)}${getReservationTypeBadge(res)}</div><div class="text-[11px] text-text-dim mt-1 flex items-center gap-1.5 flex-wrap"><span>📍 ${locText}</span>${res.tableNumber && res.tableNumber !== '' ? `<span class="bg-surface-light px-1.5 py-0.5 rounded text-[10px] text-primary border border-outline font-bold">🪑 Mesa ${res.tableNumber}</span>` : ''}</div>${reqText}</td>
+                    <td class="px-8 py-5 text-sm font-medium text-text-dim"><div>${res.date}, ${res.time}</div><div class="text-[10px] text-text-dim/60 mt-1">Ref: ${formatDateString(res.createdAt || res.timestamp)}</div></td>
+                    <td class="px-8 py-5">${formatPaxDisplay(res)}</td>
+                    <td class="px-8 py-5">${getReservationEventColumnHTML(res)}</td>
                     <td class="px-8 py-5">${getStatusSelect(res)}</td>
-                    <td class="px-8 py-5 text-right">
-                        <div class="flex items-center justify-end gap-2">
-                            ${res.phone ? `
-                            <button onclick="window.openWhatsApp('${res.id}', event)" class="text-[#25D366] hover:text-green-400 transition-colors p-2 hover:bg-green-500/10 rounded-lg flex items-center justify-center shrink-0" title="Contactar por WhatsApp">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.446L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436.002 9.858-4.417 9.86-9.86.002-2.638-1.024-5.117-2.884-6.979C16.572 1.904 14.09 .88 11.453.88 6.012.88 1.59 5.299 1.588 10.74c-.001 1.64.5 3.254 1.45 4.855l-.952 3.478 3.56-.934zM17.91 14.8c-.273-.137-1.62-.8-1.87-.892-.252-.093-.437-.137-.62.137-.183.275-.707.892-.867 1.077-.16.183-.32.206-.593.07-2.64-1.323-4.48-3.033-5.22-4.305-.197-.336-.02-.518.148-.686.15-.15.33-.39.497-.584.166-.195.22-.324.33-.54.112-.218.056-.41-.027-.584-.083-.173-.62-1.5-.85-2.05-.224-.54-.452-.466-.62-.474-.167-.008-.36-.01-.554-.01-.194 0-.51.073-.777.365-.268.293-1.024 1.002-1.024 2.445 0 1.443 1.049 2.836 1.195 3.03.145.196 2.067 3.16 5.006 4.43.7.302 1.246.482 1.67.618.703.224 1.344.193 1.85.117.564-.085 1.62-.663 1.85-1.302.23-.64.23-1.186.162-1.302-.07-.116-.27-.206-.54-.342z"/>
-                                </svg>
-                            </button>
-                            ` : ''}
-                            <button onclick="window.editReservation('${res.id}')" class="text-text-dim hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg" title="Editar">
-                                <span class="material-symbols-outlined text-lg">edit_note</span>
-                            </button>
+                    <td class="px-8 py-5 text-right"><div class="flex items-center justify-end gap-2">${whatsappBtn}<button onclick="window.editReservation('${res.id}')" class="text-text-dim hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg" title="Editar"><span class="material-symbols-outlined text-lg">edit_note</span></button><button onclick="window.deleteReservation('${res.id}')" class="text-text-dim hover:text-error transition-colors p-2 hover:bg-error/10 rounded-lg" title="Eliminar"><span class="material-symbols-outlined text-lg">delete</span></button></div></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updateKPIs() {
+            const todayStr = getTodayStr();
+            const activeReservations = reservations.filter(r => r.status !== 'cancelada' && r.status !== 'no_show');
+            // FIX 15: stats.pending sin duplicado, una sola definición correcta
             const stats = {
                 today: activeReservations.filter(r => r.date === todayStr).length,
-                pending: reservations.filter(r => r.status === 'pendiente').length,
                 pending: reservations.filter(r => r.status === 'pendiente' || r.status === 'pendiente_validacion').length,
-                large: activeReservations.filter(r => r.pax >= 8).length,
+                large: activeReservations.filter(r => (r.paxExpected || r.pax || 0) >= 8).length,
                 special: activeReservations.filter(r => r.eventType && r.eventType !== 'normal').length,
                 confirmedEvents: activeReservations.filter(r => r.eventType && r.eventType !== 'normal' && (r.depositReceived === true || r.paymentStatus !== 'pendiente')).length,
-                    }
-                });
+                incomplete: activeReservations.filter(r => r.status === 'incompleta' || !r.phone).length
+            };
+            const kpiValues = [stats.today, stats.pending, stats.large, stats.special, stats.confirmedEvents, stats.incomplete];
+            document.querySelectorAll('.view-section#view-dashboard p.text-3xl').forEach((el, i) => {
+                if (kpiValues[i] !== undefined) el.innerText = String(kpiValues[i]).padStart(2, '0');
+            });
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('alerts-container');
+            if (!container) return;
+            const unified = getUnifiedAlerts();
+            if (unified.length === 0) { container.innerHTML = `<div class="py-20 text-center col-span-full"><span class="material-symbols-outlined text-6xl text-outline mb-4">notifications_off</span><h3 class="text-lg font-bold">Sin alertas pendientes</h3><p class="text-text-dim text-sm">El restaurante está operando sin conflictos detectados.</p></div>`; return; }
+            const priorityOrder = { critical: 0, warning: 1, info: 2 };
+            const sorted = [...unified].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+            const bg = { error:'bg-error/10 border-error/20', warning:'bg-warning/10 border-warning/20', pending:'bg-pending/10 border-pending/20' };
+            const text = { error:'text-error', warning:'text-warning', pending:'text-pending' };
+            const labels = { critical:'PRIORIDAD ALTA', warning:'PRIORIDAD MEDIA', info:'PRIORIDAD BAJA' };
+            container.innerHTML = sorted.map(alert => {
+                const onclickAttr = alert.reservationId ? `onclick="editReservation('${alert.reservationId}')"` : '';
+                const cursorClass = alert.reservationId ? 'cursor-pointer hover:bg-white/5 active:scale-95' : '';
+                return `<div ${onclickAttr} class="p-5 ${bg[alert.color]} border rounded-2xl flex items-start gap-4 transition-all hover:scale-[1.01] ${cursorClass}"><div class="p-2 rounded-xl ${bg[alert.color]} ${text[alert.color]}"><span class="material-symbols-outlined">${alert.icon}</span></div><div class="flex-1"><div class="flex items-center gap-2 mb-1"><span class="text-[9px] font-black tracking-tighter px-2 py-0.5 rounded border ${bg[alert.color]} ${text[alert.color]}">${labels[alert.priority]}</span><span class="text-[10px] text-text-dim font-bold uppercase tracking-widest">${alert.category}</span></div><p class="text-sm font-semibold">${alert.message}</p></div></div>`;
+            }).join('');
+        }
+
+        function renderDashboardAlerts() {
+            const container = document.getElementById('dashboard-alerts-container');
+            if (!container) return;
+            const unified = getUnifiedAlerts().filter(a => a.priority === 'critical' || a.priority === 'warning');
+            if (unified.length === 0) { container.innerHTML = `<div class="p-4 bg-white/5 border-l-2 border-outline rounded-r-xl"><p class="text-xs text-text-dim leading-relaxed">No hay alertas críticas en este momento.</p></div>`; return; }
+            container.innerHTML = unified.slice(0, 3).map(alert => {
+                const onclickAttr = alert.reservationId ? `onclick="editReservation('${alert.reservationId}')"` : '';
+                const cursorClass = alert.reservationId ? 'cursor-pointer hover:bg-white/5 active:scale-95 transition-all' : '';
+                const borderClass = alert.priority === 'critical' ? 'border-error' : 'border-warning';
+                const bgClass = alert.priority === 'critical' ? 'bg-error/5' : 'bg-warning/5';
+                const textClass = alert.priority === 'critical' ? 'text-error' : 'text-warning';
+                return `<div ${onclickAttr} class="p-4 ${bgClass} ${borderClass} border-l-2 rounded-r-xl ${cursorClass}"><p class="text-[10px] font-black ${textClass} uppercase tracking-tighter mb-1">${alert.category.toUpperCase()}</p><p class="text-xs text-text/80 leading-relaxed">${alert.message}</p></div>`;
+            }).join('');
+        }
+
+        const ExportService = {
+            toJSON() { ExportService._download(JSON.stringify(reservations, null, 2), 'reservas_backup.json', 'application/json'); },
+            toCSV() {
+                const headers = ['id','cliente','telefono','fecha_evento','hora','pax_previstos','pax_confirmados','pax_calculado','tipo_reserva','tipo_evento','prioridad','ubicacion','mesa_asignada','requisitos_especiales','fecha_limite_confirmacion','estado_evento','presupuesto_total','menu_acordado','estado_menu','responsable_categoria','responsable_nombre','senal_recibida','importe_senal','fecha_senal','estado_economico','fecha_ultima_revision','fecha_creacion','notes','estado'];
+                const rows = reservations.map(r => [r.id,`"${(r.name||'').replace(/"/g,'""')}"`,`"${r.phone||''}"`,r.date,r.time,r.paxExpected||r.pax||2,r.paxConfirmed!==null&&r.paxConfirmed!==undefined?r.paxConfirmed:'',r.pax||'',`"${r.type||'normal'}"`,`"${r.eventType||'normal'}"`,`"${r.priority||'normal'}"`,`"${r.location||'pendiente'}"`,`"${r.tableNumber&&r.tableNumber!==''?'Mesa '+r.tableNumber:'Sin asignar'}"`,`"${(r.specialRequirements||'').replace(/"/g,'""')}"`,r.confirmationDeadline||'',`"${r.eventStatus||'consulta'}"`,r.totalBudget||0,`"${(r.menuAgreed||'').replace(/"/g,'""')}"`,`"${r.menuStatus||'pendiente'}"`,`"${r.eventManagerCategory||''}"`,`"${(r.eventManagerName||'').replace(/"/g,'""')}"`,r.depositReceived?'Sí':'No',r.depositAmount||0,r.depositDate||'',`"${r.paymentStatus||'pendiente'}"`,r.lastReviewedAt||'',r.createdAt||r.timestamp||'',`"${(r.notes||'').replace(/"/g,'""')}"`,`"${r.status||'pendiente'}"`]);
+                ExportService._download("\uFEFF" + [headers.join(';'), ...rows.map(row => row.join(';'))].join('\r\n'), 'reservas_google_sheets.csv', 'text/csv;charset=utf-8');
+            },
+            _download(content, filename, type) {
+                const blob = new Blob([content], { type });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = filename; a.click();
+                URL.revokeObjectURL(url);
             }
-            // Bind routing and initialize role view
+        };
+
+        const ImportService = {
+            async handleFile(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (!Array.isArray(imported)) throw new Error("Formato inválido: debe ser un array");
+                        const valid = imported.every(r => r.name && r.date && r.time);
+                        if (!valid) throw new Error("Datos corruptos: faltan campos obligatorios");
+                        if (confirm(`Se han detectado ${imported.length} reservas. ¿Deseas fusionarlas con las actuales?`)) {
+                            const currentIds = new Set(reservations.map(r => r.id));
+                            const newItems = imported.filter(r => !currentIds.has(r.id));
+                            reservations = [...newItems, ...reservations];
+                            DataService._persist();
+                            syncAppState();
+                            alert("Importación completada con éxito");
+                        }
+                    } catch (err) { alert(`Error de importación: ${err.message}`); }
+                };
+                reader.readAsText(file);
+            }
+        };
+
+        const SyncService = {
+            config: {
+                webhookUrl: localStorage.getItem('sync_webhook_url') || '',
+                apiEndpoint: localStorage.getItem('sync_api_url') || '',
+                enabled: localStorage.getItem('sync_enabled') === 'true',
+                lastSync: localStorage.getItem('sync_last_time') || '-',
+                status: 'disconnected'
+            },
+            async push(res) {
+                if (!this.config.enabled || !this.config.webhookUrl) return;
+                this._updateStatus('syncing');
+                setTimeout(() => this._handleSuccess(), 1000);
+            },
+            toggleSync() {
+                this.config.enabled = !this.config.enabled;
+                this.config.status = this.config.enabled ? 'connected' : 'disconnected';
+                localStorage.setItem('sync_enabled', this.config.enabled);
+                this.renderUI();
+            },
+            updateConfig(key, value) {
+                this.config[key] = value;
+                localStorage.setItem(`sync_${key.replace(/[A-Z]/g, m => "_" + m.toLowerCase())}`, value);
+                this.renderUI();
+            },
+            _handleSuccess() { this.config.lastSync = new Date().toLocaleTimeString(); this.config.status = 'connected'; localStorage.setItem('sync_last_time', this.config.lastSync); this.renderUI(); },
+            _handleError() { this.config.status = 'error'; this.renderUI(); },
+            _updateStatus(status) { this.config.status = status; this.renderUI(); },
+            renderUI() {
+                const btn = document.getElementById('btn-toggle-sync');
+                const statusText = document.getElementById('sync-status-text');
+                const lastSyncText = document.getElementById('sync-last-time');
+                const iconContainer = document.getElementById('sync-icon-container');
+                const webhookInput = document.getElementById('sync-webhook-url');
+                const apiInput = document.getElementById('sync-api-url');
+                if (!btn) return;
+                if (webhookInput) webhookInput.value = this.config.webhookUrl;
+                if (apiInput) apiInput.value = this.config.apiEndpoint;
+                btn.innerText = this.config.enabled ? 'Desactivar Sincronización' : 'Activar Sincronización';
+                btn.className = this.config.enabled ? 'px-6 py-2 bg-error/20 text-error border border-error/30 rounded-xl text-xs font-bold hover:bg-error/30 transition-all' : 'px-6 py-2 bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold hover:bg-primary/30 transition-all';
+                const statusMap = { disconnected:{ text:'La sincronización está desactivada.', icon:'cloud_off', color:'text-text-dim', bg:'bg-text-dim/10' }, connected:{ text:'Sincronización activa y conectada.', icon:'cloud_done', color:'text-success', bg:'bg-success/10' }, syncing:{ text:'Sincronizando datos con la nube...', icon:'sync', color:'text-primary', bg:'bg-primary/10' }, error:{ text:'Error de conexión con el Webhook.', icon:'cloud_off', color:'text-error', bg:'bg-error/10' } };
+                const current = statusMap[this.config.status];
+                if (statusText) { statusText.innerText = current.text; statusText.className = `text-xs ${current.color}`; }
+                if (lastSyncText) lastSyncText.innerText = this.config.lastSync;
+                if (iconContainer) { iconContainer.className = `p-2 ${current.bg} ${current.color} rounded-lg`; iconContainer.innerHTML = `<span class="material-symbols-outlined ${this.config.status === 'syncing' ? 'animate-spin' : ''}">${current.icon}</span>`; }
+            }
+        };
+
+        async function initApp() {
+            loadConfig();
+            await loadApp();
+            SyncService.renderUI();
+
+            const smartInput = document.getElementById('res-smart-input');
+            if (smartInput) smartInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); window.processSmartInput(smartInput.value); } });
+
+            const searchInput = document.querySelector('header input[type="text"]');
+            if (searchInput) searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderCurrentView(); });
+
+            ['res-name','res-phone','res-date','res-time','res-pax-expected','res-pax-confirmed'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', applyBusinessRules);
+            });
+
+            const eventTypeSelect = document.getElementById('res-event-type');
+            if (eventTypeSelect) eventTypeSelect.addEventListener('change', toggleEventSection);
+
+            const paymentStatusSelect = document.getElementById('res-payment-status');
+            if (paymentStatusSelect) paymentStatusSelect.addEventListener('change', (e) => {
+                const checkbox = document.getElementById('res-deposit-received');
+                const details = document.getElementById('deposit-details-grid');
+                if (e.target.value !== 'pendiente') { if (checkbox) checkbox.checked = true; if (details) details.classList.remove('hidden'); }
+                else { if (checkbox) checkbox.checked = false; if (details) details.classList.add('hidden'); }
+            });
+
             window.addEventListener('hashchange', window.initRoleRoute);
             window.initRoleRoute();
         }
-        // Boot the app
+
         window.onload = initApp;
     </script>
 </body>
 </html>
 <!-- CRM OFICIAL TEST -->
-                    alert("Hemos recibido tu solicitud de reserva. Nuestro equipo revisará la disponibilidad y te confirmará lo antes posible.");
-                    showToast("Reserva creada con éxito", "success")
